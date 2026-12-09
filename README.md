@@ -4,9 +4,9 @@ Version 1.4.0 adds [bounded Real-ESRGAN single-image enlargement](docs/IMAGE_UPS
 through the pinned Controller and existing 25 operations. Operator node/weight
 approval and shared managed inputs remain explicit configuration requirements.
 
-Controller #26 adds [declarative image ComfyWorkFlow registration](https://github.com/flamoris-jp/flamoris-generation-controller/blob/main/docs/DECLARED_COMFY.md) with installed-node validation and descriptor-driven Studio Image controls. Controller / Generation MCP 1.1.1 fix ComfyUI V3 static COMBO choices; Studio 1.1.0 and the matched Hub catalog remain compatible. Live acceptance is profile-specific: [Real-ESRGAN's 2026-12-10 receipt](docs/IMAGE_UPSCALE.md#observed-acceptance--2026-12-10) covers the two single-image models; Studio browser and photographic quality acceptance remain separate.
+Controller #26 adds [declarative image ComfyWorkFlow registration](https://github.com/flamoris-jp/flamoris-generation-controller/blob/main/docs/DECLARED_COMFY.md) with installed-node validation and descriptor-driven Studio Image controls. Controller / Generation MCP 1.1.1 fix ComfyUI V3 static COMBO choices; Studio 1.1.0 and the matched Hub catalog remain compatible. See [the single-image contract](docs/IMAGE_UPSCALE.md) for its model/size/validation bounds. Deployment and photographic-quality records are environment-owned.
 
-Version 1.2.1 embeds [bounded Wan I2V/FLF2V video](docs/VIDEO.md) through the same 25-tool facade. Source tests are separate from production AnimeGen graph registration and GPU acceptance, which remain pending. Version 1.2.0 was deployed; 1.2.1 adds compatibility with the installed native SaveVideo V3 schema.
+Version 1.2.1 embeds [bounded Wan I2V/FLF2V video](docs/VIDEO.md) through the same 25-tool facade. Version 1.2.1 adds compatibility with native SaveVideo V3 metadata. Source tests do not establish any deployment's graph registration, model availability or GPU results.
 
 External MCP facade for FLAMORIS generation capabilities. Part of
 [FLAMORIS AI](https://github.com/flamoris-jp/flamoris-ai).
@@ -24,8 +24,8 @@ Original bounded builtin Image recipes and the opt-in native Irodori, YuE2 and
 SheetSage2 recipes remain in the pinned Controller package. This facade constructs
 one Controller runtime and calls its ordinary typed contract. Studio calls the
 authenticated non-MCP HTTP API hosted on the same listener. Both paths share jobs,
-inputs, assets and one reservation. Live acceptance remains scoped by profile;
-see the Real-ESRGAN receipt above for the completed single-image slice.
+inputs, assets and one reservation. Source contracts and CI are documented here; environment-specific acceptance
+is maintained in private operating records.
 
 Read [retirement and retained data](docs/LEGACY_RETIREMENT.md) before any operational
 upgrade. Source cleanup performs no deployment, provider call, DB/data deletion,
@@ -128,7 +128,7 @@ are separate from live host/provider qualification and deployment acceptance.
 誤って追加した独自ComfyWorkFlowの登録・検証・v3構成・Runtime橋渡しを削除しました。
 元のImageテンプレートとnative provider recipe、入力・資産・未確定予約の保護は維持します。
 削除済みの独自機能は再作成していません。残る生成処理はControllerへ移し、StudioのHTTP入口と外部MCP入口が同じ実行予約を使います。実機切替・保存データの削除は行っていません。
-その後、別の限定profileとして標準checkpointのtxt2img／img2img登録と管理参照画像を実装し、mainへマージしました。外部toolは25件です。旧schema 2/3・v3や任意custom nodeは対象外で、実機生成は未確認です。
+その後、別の限定profileとして標準checkpointのtxt2img／img2img登録と管理参照画像を実装し、mainへマージしました。外部toolは25件です。旧schema 2/3・v3や任意custom nodeは対象外で、特定の環境での実行状態は本書から判定しません。
 
 ## License and support
 

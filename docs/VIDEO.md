@@ -31,8 +31,8 @@ tool or wire argument in the Hub's current generic static catalog.
 The Controller [video contract](https://github.com/flamoris-jp/flamoris-generation-controller/blob/14674286e14214dc1f51ded1721ee4820175d443/docs/VIDEO.md)
 defines declaration v2, metadata v4, schema-11 saved recipes, `video.generate`,
 the bounded `wan-video-v1` profile and exact output validation. That fixed
-commit is published in Controller PR #33. The 1.2.0 base was released;
-production registration and real-machine acceptance are still pending.
+commit is published in Controller PR #33. The compatibility contract is source-defined; deployment-specific
+registration and output evidence are recorded privately.
 
 I2V requires a managed `start_image`. FLF2V requires a second, distinct graph
 binding for managed `end_image` and the actual `WanFirstLastFrameToVideo` node.
@@ -53,34 +53,26 @@ A GIF, WebM, image preview, corrupt movie or another job's filename is rejected.
 Existing unknown reservations, restart/no-replay, targeted cancellation, input
 leases and output retention protections remain in effect.
 
-## Candidate validation and live gate
+## CI validation and deployment preconditions
 
 The matching tests exercise MCP registration/upload/submission and authenticated
 internal HTTP build/content transfer against one shared Controller, for both
-modes. These tests use synthetic nodes and tiny locally encoded MP4s, no GPU.
+modes. They use synthetic conditioning nodes, native/legacy metadata fixtures
+and tiny locally encoded MP4s without GPUs or model services.
 
-Generation MCP / Controller 1.2.0 were deployed, and ComfyUI was activated
-through LIME Manager. The operator preflight confirms the installed native
-SaveVideo V3 schema and both FP8 weights on the host. The current node policy
-excludes required video classes, and the model links resolve outside Generation's
-model mount. These require explicit operator configuration. Version 1.2.0 did
-not support this SaveVideo schema; 1.2.1 accepts only its installed MP4/H.264
-branch with constant API inputs `format=mp4` and `format.codec=h264`.
-General dynamic inputs, optional encoding branches and nested JSON stay rejected.
-Legacy static output graphs keep their original identity and representation.
+Version 1.2.1 supports only the native SaveVideo V3 MP4/H.264 branch with constant
+flat API inputs format=mp4 and format.codec=h264. General dynamic inputs,
+optional encoding branches and nested JSON remain rejected. Legacy static
+graphs retain their original identity and representation.
 
-Matching tests use the native SaveVideo/CreateVideo metadata receipt with
-synthetic conditioning nodes and tiny encoded MP4s. Both legacy and V3 output
-forms run through the same MCP/HTTP authority. A reconstructed public-source
-AnimeGen graph candidate passes installed-metadata validation locally; no real
-AnimeGen job or GPU result is claimed. The Kachinco project remains unchanged.
+Before using a deployment, its operator separately reviews actual API-format
+graphs, installed metadata, model roots, node policy, managed inputs and resource
+limits. Do not weaken confinement or substitute a direct provider request for a
+policy rejection. Host names, launch settings, private bindings, production
+material names, actual JOBs and visual/VRAM results belong in private records.
 
-Pending: operator policy/model visibility, launch flag verification,
-matched 1.2.1 deployment, managed production input, actual I2V execution/MP4
-playback, and FLF2V endpoint/VRAM comparison. Available connectors cannot edit
-arbitrary host files. No Studio Video editor is included. Existing Studio
-linked-result discovery/MP4 delivery remains the result path.
-
-81 frames at 16 FPS encode to **5.0625 seconds**. Record that duration rather
-than describing it as exactly five seconds or silently trimming a FLF2V final
-pose. Keep #25 and Controller #31 open until actual acceptance is recorded.
+There is no Studio Video editor in this contract. Existing linked-result
+discovery and verified MP4 delivery remain the result path. For a generic
+81-frame / 16-FPS recipe, encoded duration is 5.0625 seconds; do not silently
+trim a final pose to describe it as exactly five seconds. Fake-provider CI is
+not a model-compatibility or visual-quality receipt.

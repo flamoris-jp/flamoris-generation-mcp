@@ -63,36 +63,17 @@ without group/other write access; do not reset root identities, locks or journal
 to clear an ownership refusal. Operator host paths, permissions and dated
 backup/executable identities belong in the deployment's private runbook.
 
-## Observed acceptance — 2026-12-10
+## CI and validation scope
 
-Generation MCP / Controller 1.4.0 was deployed with explicit node/weight approvals
-and ready shared managed inputs. The two example declarations were registered
-through the existing facade. With synthetic opaque RGB PNG inputs:
+Synthetic tests cover both model filenames, reviewed approval hashes, policy and
+catalog rejection, input bounds/aspect, one verified RGB PNG, durable receipts,
+restart identity and unknown/no-replay. Facade tests exercise the same Controller
+through MCP and authenticated internal HTTP. The operator helper has separate
+synthetic rollback and acknowledgement-loss tests; no GPU or weights are needed.
 
-| Model | Small x4 | 1080p |
-| --- | --- | --- |
-| RealESRGAN_x4plus.pth | 128×72 → 512×288, completed | 640×360 → 1920×1080, completed |
-| realesr-animevideov3.pth | 128×72 → 512×288, completed | 640×360 → 1920×1080, completed |
-
-All four JOBs returned `result_validation=passed`, exactly one decoded RGB PNG
-at the requested size, and a SHA-256 after managed materialization. One small
-asset was independently retrieved, hash-checked and completely decoded. Invalid
-width, a model outside the declared choices, and a mismatched definition digest
-were rejected at build without submitting JOBs. Final domain observation was
-idle with no active JOB and an empty provider queue.
-
-Both real descriptors passed Studio's existing source normalizer as recipe 10
-with an ordinary `upscale_model` model binding and a managed image role. This
-does not certify a live Studio browser/ownership/settings-reuse flow.
-No deliberate model corruption, additional post-acceptance restart/recovery or
-fault injection was performed as acceptance testing. Source CI covers those negative/recovery contracts.
-
-The synthetic fixture is technical evidence only; preservation of photographic
-feathers, snow, mist, gradients and grain remains unevaluated. Compare the same
-permitted input/target with Lanczos and both models separately. This receipt
-does not change descriptor readiness from `validated / installed_object_info`,
-create automatic attestation or enable `require_ready=true`. It certifies no
-video, SeedVR2, RIFE or LTX path. Production media and backups were retained.
-
-Cross-repository status is recorded in
-[AI progress §4.22](https://github.com/flamoris-jp/flamoris-ai/blob/main/PROGRESS.md#422-real-esrgan単画像拡大の実装導入実機確認--2026-12-10).
+These tests do not certify any host, installed loader, Studio browser flow or
+photographic texture. Record deployment-specific nodes/models/permissions and
+actual output evidence in private operating documentation. Assess successful
+processing and preservation of feathers, snow, mist and grain independently.
+No automatic attestation, require_ready=true qualification, video, SeedVR2,
+RIFE or LTX path is introduced by this source slice.
