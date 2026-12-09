@@ -59,8 +59,9 @@ def test_both_platforms_use_own_repository_payloads_and_exact_checksums(candidat
             "1.1.1",
             "1.2.0",
             "1.2.1",
+            "1.3.0",
         ]
-        assert recipe["application"]["components"] == {"flamoris-generation-controller": "1.3.0"}
+        assert recipe["application"]["components"] == {"flamoris-generation-controller": "1.4.0"}
         prefix = (
             "https://github.com/flamoris-jp/"
             + recipe["application_id"]
@@ -123,6 +124,22 @@ def test_runtime_build_pins_and_image_labels_match_the_catalog():
         controller.split(" @ ", 1)[1]
         == re.search(r"^flamoris-generation-controller @ (.+)$", frozen, re.MULTILINE)[1]
     )
+
+
+def test_update_can_render_with_predecessor_settings_without_new_setting_keys():
+    from string import Template
+
+    recipe = json.loads((ROOT / "release/install-recipe.json").read_text())["recipe"]
+    retained = {
+        "PORT": "8765",
+        "COMFYUI_URL": "http://127.0.0.1:8188",
+        "MODEL_ROOT": "/operator/models",
+        "CONTROLLER_TOKEN": "private-fixture-token",
+    }
+    for template in recipe["generated"].values():
+        rendered = Template(template).substitute(retained)
+        assert "private-fixture-token" in rendered
+    assert "1.3.0" in recipe["compatible_from"]
 
 
 def test_release_workflow_checks_and_publishes_the_current_package_version():
