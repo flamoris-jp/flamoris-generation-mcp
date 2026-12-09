@@ -165,6 +165,8 @@ class FakeEngine:
 
     def rename(self, key, name):
         self.items[key]["Name"] = "/" + name
+        if self.fault == "uncertain_rename" and key == "original-id" and name != SETUP.APP:
+            raise TimeoutError("rename acknowledgement lost")
 
     def create(self, payload):
         self.create_count += 1
@@ -300,7 +302,7 @@ class LifecycleTests(unittest.TestCase):
                 self.assertEqual(engine.inspect(SETUP.APP)["Id"], "original-id")
                 self.assertTrue(engine.inspect("original-id")["State"]["Running"])
                 self.assertEqual(environment.read_bytes(), raw)
-                self.assertEqual(engine.create_count, 1)
+                self.assertEqual(engine.create_count, 0 if fault == "uncertain_rename" else 1)
                 for name, expected in models.items():
                     self.assertFalse((source / name).is_symlink())
                     self.assertEqual(SETUP.digest(source / name), expected)
@@ -320,6 +322,9 @@ class LifecycleTests(unittest.TestCase):
 
     def test_uncertain_create_is_inspected_not_replayed(self):
         self.run_case("uncertain_create")
+
+    def test_uncertain_rename_restores_original_canonical_name(self):
+        self.run_case("uncertain_rename")
 
     def test_active_reservation_prevents_rollback(self):
         self.run_case("active_on_failure")

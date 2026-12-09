@@ -507,6 +507,13 @@ def main():
         if original is not None and backup is not None:
             try:
                 require(no_active_reservation(output), "active_or_unknown_reservation_keep_current")
+                # Rename may have succeeded even if its HTTP acknowledgement was lost.
+                original_name = engine.inspect(original["Id"])["Name"]
+                require(
+                    original_name in {"/" + APP, "/" + old_name},
+                    "original_name_changed_keep_evidence",
+                )
+                renamed = original_name == "/" + old_name
                 if new_id is None and renamed:
                     try:
                         found = engine.inspect(APP)
@@ -542,6 +549,7 @@ def main():
                     os.replace(saved, source)
                 engine.start(original["Id"])
                 require(engine.inspect(original["Id"])["State"]["Running"], "original_not_running")
+                require(engine.inspect(APP)["Id"] == original["Id"], "original_name_not_restored")
                 recovery = "original_restored"
             except (Exception, KeyboardInterrupt):  # noqa: BLE001 - preserve uncertain recovery state
                 recovery = "manual_reconciliation_required_no_journals_removed"
