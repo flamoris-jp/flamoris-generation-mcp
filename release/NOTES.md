@@ -1,3 +1,12 @@
+# flamoris-generation-mcp 1.4.0
+
+Pins Controller 1.4.0 for catalog-backed bounded Real-ESRGAN single-image enlargement.
+Retains the same 25 external operations, internal HTTP authority and operator
+settings/mounts on update. A checked Hub schema refresh exposes the new model kind.
+Node/weight approval and shared input configuration are explicit operator steps;
+an Updater software update does not enable them automatically. Includes a
+read-only host probe that never prints credential environment fields.
+
 # flamoris-generation-mcp 1.3.0
 
 Pin Controller 1.3.0 for bounded silent MiniMax H3 I2V/FLF2V alongside Wan. Retain the same 25 tools, authenticated internal HTTP, one shared authority, managed-input leases and verified MP4 transfer. Exercise both model families through both adapters. Upgrade CI uses published 1.2.1. No automatic model downloads or node-policy edits; real GPU acceptance remains pending.

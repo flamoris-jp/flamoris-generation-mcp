@@ -63,6 +63,11 @@ async def test_mcp_protocol_validation_and_generation(settings, fake):
         ).is_error
         models = await client.call_tool("models.list", {"kind": "checkpoint"})
         assert len(models.structured_content["models"]) == 1
+        upscalers = await client.call_tool("models.list", {"kind": "upscale_model"})
+        assert not upscalers.is_error
+        assert upscalers.structured_content == {"models": []}
+        schema = next(tool for tool in tools.tools if tool.name == "models.list").input_schema
+        assert "upscale_model" in str(schema)
         detail = await client.call_tool("models.get", {"model_id": "checkpoint:base.safetensors"})
         assert detail.structured_content["kind"] == "checkpoint"
         assert (await client.call_tool("models.list", {"kind": "invalid"})).is_error
