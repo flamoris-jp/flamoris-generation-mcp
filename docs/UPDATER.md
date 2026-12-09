@@ -1,4 +1,4 @@
-> 1.2.0 candidate: embeds Controller 1.2.0 and explicitly accepts updates from 1.1.1, the currently observed LIME version. Candidate CI now installs the published 1.1.1 predecessor and verifies settings/data preservation on amd64 and arm64. Real-machine updates, AnimeGen graph registration and GPU acceptance remain separate. Controller is embedded; install/update only Generation MCP on LIME.
+> The historical 1.2.0 distribution candidate embeds Controller 1.2.0 and declares upgrades from 1.1.1. Its amd64/arm64 CI installs the published predecessor and checks settings/data preservation. This is a source/distribution compatibility statement, not an installed-host inventory. Controller is an embedded library; install/update only the runnable Generation MCP package.
 
 > 1.0.10 matches Studio 1.0.10 and Controller 1.0.7 for automatic speech duration. Publication/live acceptance are separate.
 
