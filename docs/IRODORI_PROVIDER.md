@@ -131,3 +131,12 @@ card](https://huggingface.co/Aratako/Irodori-TTS-v4.1-Small) declares MIT and ad
 ethical restrictions including no nonconsensual impersonation or misleading
 synthetic speech. Generated audio does not inherit this repository's code license.
 No third-party implementation or model weights are vendored here.
+
+## Optional speaker guidance (1.4.1)
+
+The matched Controller accepts optional `cfg_scale_speaker` (0–10) and
+`speaker_kv_scale` (greater than 0, at most 10) in native Speech parameters.
+Only finite JSON numbers are accepted. Omitted/null fields preserve defaults;
+explicit values survive build/save/reload and are forwarded to Irodori.
+Use matched Studio 1.3.3 for the extended descriptor. The existing 25-tool
+surface and shared internal-HTTP/MCP admission authority remain unchanged.
