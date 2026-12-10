@@ -1,3 +1,9 @@
+# Speech speaker guidance — 2026-12-10
+
+Pins the matched Controller for optional Speech Speaker CFG and KV Scale overrides through the existing recipe/HTTP/MCP authority. No public tool/schema expansion or new runtime activation. Existing no-reference/reference jobs, managed inputs and unknown/no-replay fences are retained.
+
+Tracking: [Studio #111](https://github.com/flamoris-jp/flamoris-studio/issues/111). Source/PR preparation only; publication and live acceptance remain separate.
+
 # Generation MCP source progress
 
 This page records portable implementation and CI. Installed versions, private

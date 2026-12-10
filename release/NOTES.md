@@ -1,3 +1,7 @@
+# flamoris-generation-mcp 1.4.1
+
+Pins the matched Controller for optional Speech Speaker CFG and KV Scale overrides through the existing recipe/HTTP/MCP authority. No public tool/schema expansion or new runtime activation. Existing no-reference/reference jobs, managed inputs and unknown/no-replay fences are retained.
+
 # flamoris-generation-mcp 1.4.0
 
 Pins Controller 1.4.0 for catalog-backed bounded Real-ESRGAN single-image enlargement.
