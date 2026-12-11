@@ -8,7 +8,7 @@ certifi==2026.7.22
 cffi==2.1.1
 click==8.5.0
 cryptography==50.0.1
-flamoris-generation-controller @ https://github.com/flamoris-jp/flamoris-generation-controller/archive/2361b79e13e310ec9e7495f4e47adfbae2f58471.zip
+flamoris-generation-controller @ https://github.com/flamoris-jp/flamoris-generation-controller/archive/637442e47bd25e8c28f3c124338248dc727e262d.zip
 h11==0.16.0
 httpcore==1.0.9
 httpcore2==2.13.1
