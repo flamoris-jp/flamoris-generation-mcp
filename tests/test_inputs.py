@@ -314,7 +314,7 @@ async def test_unsupported_video_rejected_before_provider_stream(stores, fake):
         yield b"never downloaded"
 
     jobs.providers.get("comfyui").stream_output = stream
-    with pytest.raises(ValueError, match="media type"):
+    with pytest.raises(ValueError, match="Unsupported generated media output extension"):
         await managed.create(asset)
     assert not calls
     assert not (jobs.output_dir / asset[:32] / "000.webm").exists()
