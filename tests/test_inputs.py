@@ -305,7 +305,7 @@ async def test_unsupported_video_rejected_before_provider_stream(stores, fake):
     jobs = managed.transfers.jobs
     jobs._jobs[asset[:32]].snapshot = JobSnapshot(
         status="completed",
-        outputs=(ProviderOutput("000", "clip.mp4", "video", "video/mp4"),),
+        outputs=(ProviderOutput("000", "clip.webm", "video", "video/webm"),),
     )
     calls = []
 
@@ -317,7 +317,7 @@ async def test_unsupported_video_rejected_before_provider_stream(stores, fake):
     with pytest.raises(ValueError, match="media type"):
         await managed.create(asset)
     assert not calls
-    assert not (jobs.output_dir / asset[:32] / "000.mp4").exists()
+    assert not (jobs.output_dir / asset[:32] / "000.webm").exists()
     assert list(managed.root.iterdir()) == []
 
 
