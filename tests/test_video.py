@@ -76,7 +76,9 @@ async def test_mcp_video_and_internal_http_share_inputs_jobs_and_verified_transf
     if family == "ltx":
         if mode != "i2v":
             pytest.skip("Initial LTX profile is I2V only")
-        fixture = json.loads((Path(__file__).parent / "fixtures/ltx-video-contract.json").read_text())
+        fixture = json.loads(
+            (Path(__file__).parent / "fixtures/ltx-video-contract.json").read_text()
+        )
         body, info = fixture["registration"], fixture["object_info"]
         for folder, name in (
             ("checkpoints", "fixture-ltx.safetensors"),
