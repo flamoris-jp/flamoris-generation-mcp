@@ -1,0 +1,634 @@
+{
+  "registration": {
+    "name": "Synthetic LTX I2V contract",
+    "graph": {
+      "1": {
+        "class_type": "LoadImage",
+        "inputs": {
+          "image": "$start_image"
+        }
+      },
+      "2": {
+        "class_type": "LTXVImgToVideo",
+        "inputs": {
+          "image": [
+            "1",
+            0
+          ],
+          "positive": [
+            "3",
+            0
+          ],
+          "negative": [
+            "3",
+            1
+          ],
+          "vae": [
+            "14",
+            2
+          ],
+          "width": 64,
+          "height": 64,
+          "length": 9,
+          "batch_size": 1,
+          "strength": 1
+        }
+      },
+      "3": {
+        "class_type": "LTXVConditioning",
+        "inputs": {
+          "positive": [
+            "12",
+            0
+          ],
+          "negative": [
+            "13",
+            0
+          ],
+          "frame_rate": 16
+        }
+      },
+      "4": {
+        "class_type": "RandomNoise",
+        "inputs": {
+          "noise_seed": 42
+        }
+      },
+      "5": {
+        "class_type": "CFGGuider",
+        "inputs": {
+          "model": [
+            "14",
+            0
+          ],
+          "positive": [
+            "2",
+            0
+          ],
+          "negative": [
+            "2",
+            1
+          ],
+          "cfg": 1
+        }
+      },
+      "6": {
+        "class_type": "KSamplerSelect",
+        "inputs": {
+          "sampler_name": "euler"
+        }
+      },
+      "7": {
+        "class_type": "ManualSigmas",
+        "inputs": {
+          "sigmas": "1, 0.5, 0"
+        }
+      },
+      "8": {
+        "class_type": "SamplerCustomAdvanced",
+        "inputs": {
+          "noise": [
+            "4",
+            0
+          ],
+          "guider": [
+            "5",
+            0
+          ],
+          "sampler": [
+            "6",
+            0
+          ],
+          "sigmas": [
+            "7",
+            0
+          ],
+          "latent_image": [
+            "2",
+            2
+          ]
+        }
+      },
+      "9": {
+        "class_type": "VAEDecode",
+        "inputs": {
+          "samples": [
+            "8",
+            0
+          ],
+          "vae": [
+            "14",
+            2
+          ]
+        }
+      },
+      "10": {
+        "class_type": "CreateVideo",
+        "inputs": {
+          "images": [
+            "9",
+            0
+          ],
+          "fps": 16
+        }
+      },
+      "11": {
+        "class_type": "SaveVideo",
+        "inputs": {
+          "video": [
+            "10",
+            0
+          ],
+          "format": "mp4",
+          "codec": "h264",
+          "filename_prefix": "flamoris"
+        }
+      },
+      "12": {
+        "class_type": "CLIPTextEncode",
+        "inputs": {
+          "clip": [
+            "15",
+            0
+          ],
+          "text": "synthetic motion"
+        }
+      },
+      "13": {
+        "class_type": "CLIPTextEncode",
+        "inputs": {
+          "clip": [
+            "15",
+            0
+          ],
+          "text": "synthetic negative"
+        }
+      },
+      "14": {
+        "class_type": "CheckpointLoaderSimple",
+        "inputs": {
+          "ckpt_name": "fixture-ltx.safetensors"
+        }
+      },
+      "15": {
+        "class_type": "CLIPLoader",
+        "inputs": {
+          "clip_name": "fixture-t5.safetensors",
+          "type": "ltxv",
+          "device": "default"
+        }
+      }
+    },
+    "declaration": {
+      "version": 4,
+      "video": {
+        "mode": "i2v",
+        "conditioning_node": "2"
+      },
+      "parameters": {
+        "start_image": {
+          "type": "string",
+          "role": "managed_input",
+          "required": true,
+          "label": "Start",
+          "targets": [
+            {
+              "node": "1",
+              "input": "image"
+            }
+          ]
+        },
+        "width": {
+          "type": "integer",
+          "role": "parameter",
+          "label": "Width",
+          "default": 64,
+          "minimum": 64,
+          "maximum": 1024,
+          "targets": [
+            {
+              "node": "2",
+              "input": "width"
+            }
+          ]
+        },
+        "height": {
+          "type": "integer",
+          "role": "parameter",
+          "label": "Height",
+          "default": 64,
+          "minimum": 64,
+          "maximum": 1024,
+          "targets": [
+            {
+              "node": "2",
+              "input": "height"
+            }
+          ]
+        },
+        "frames": {
+          "type": "integer",
+          "role": "parameter",
+          "label": "Frames",
+          "default": 9,
+          "minimum": 9,
+          "maximum": 161,
+          "targets": [
+            {
+              "node": "2",
+              "input": "length"
+            }
+          ]
+        },
+        "fps": {
+          "type": "integer",
+          "role": "parameter",
+          "label": "FPS",
+          "default": 16,
+          "minimum": 1,
+          "maximum": 32,
+          "targets": [
+            {
+              "node": "3",
+              "input": "frame_rate"
+            },
+            {
+              "node": "10",
+              "input": "fps"
+            }
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "role": "parameter",
+          "label": "Seed",
+          "default": 42,
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "targets": [
+            {
+              "node": "4",
+              "input": "noise_seed"
+            }
+          ]
+        },
+        "checkpoint": {
+          "type": "string",
+          "role": "model",
+          "label": "LTX checkpoint",
+          "model_kind": "checkpoint",
+          "default": "fixture-ltx.safetensors",
+          "enum": [
+            "fixture-ltx.safetensors"
+          ],
+          "targets": [
+            {
+              "node": "14",
+              "input": "ckpt_name"
+            }
+          ]
+        },
+        "encoder": {
+          "type": "string",
+          "role": "model",
+          "label": "Text encoder",
+          "model_kind": "text_encoder",
+          "default": "fixture-t5.safetensors",
+          "enum": [
+            "fixture-t5.safetensors"
+          ],
+          "targets": [
+            {
+              "node": "15",
+              "input": "clip_name"
+            }
+          ]
+        },
+        "motion": {
+          "type": "string",
+          "role": "prompt",
+          "label": "Motion",
+          "default": "synthetic motion",
+          "targets": [
+            {
+              "node": "12",
+              "input": "text"
+            }
+          ]
+        }
+      },
+      "constants": [
+        {
+          "node": "2",
+          "input": "batch_size"
+        },
+        {
+          "node": "2",
+          "input": "strength"
+        },
+        {
+          "node": "5",
+          "input": "cfg"
+        },
+        {
+          "node": "6",
+          "input": "sampler_name"
+        },
+        {
+          "node": "7",
+          "input": "sigmas"
+        },
+        {
+          "node": "11",
+          "input": "format"
+        },
+        {
+          "node": "11",
+          "input": "codec"
+        },
+        {
+          "node": "13",
+          "input": "text"
+        },
+        {
+          "node": "15",
+          "input": "type"
+        },
+        {
+          "node": "15",
+          "input": "device"
+        }
+      ],
+      "output": {
+        "node": "11"
+      }
+    }
+  },
+  "object_info": {
+    "LoadImage": {
+      "input": {
+        "required": {
+          "image": [
+            "STRING"
+          ]
+        }
+      },
+      "output": [
+        "IMAGE"
+      ],
+      "output_node": false
+    },
+    "LTXVImgToVideo": {
+      "input": {
+        "required": {
+          "image": [
+            "IMAGE"
+          ],
+          "positive": [
+            "CONDITIONING"
+          ],
+          "negative": [
+            "CONDITIONING"
+          ],
+          "vae": [
+            "VAE"
+          ],
+          "width": [
+            "INT"
+          ],
+          "height": [
+            "INT"
+          ],
+          "length": [
+            "INT"
+          ],
+          "batch_size": [
+            "INT"
+          ],
+          "strength": [
+            "FLOAT"
+          ]
+        }
+      },
+      "output": [
+        "CONDITIONING",
+        "CONDITIONING",
+        "LATENT"
+      ],
+      "output_node": false
+    },
+    "LTXVConditioning": {
+      "input": {
+        "required": {
+          "positive": [
+            "CONDITIONING"
+          ],
+          "negative": [
+            "CONDITIONING"
+          ],
+          "frame_rate": [
+            "FLOAT"
+          ]
+        }
+      },
+      "output": [
+        "CONDITIONING",
+        "CONDITIONING"
+      ],
+      "output_node": false
+    },
+    "RandomNoise": {
+      "input": {
+        "required": {
+          "noise_seed": [
+            "INT"
+          ]
+        }
+      },
+      "output": [
+        "NOISE"
+      ],
+      "output_node": false
+    },
+    "CFGGuider": {
+      "input": {
+        "required": {
+          "model": [
+            "MODEL"
+          ],
+          "positive": [
+            "CONDITIONING"
+          ],
+          "negative": [
+            "CONDITIONING"
+          ],
+          "cfg": [
+            "FLOAT"
+          ]
+        }
+      },
+      "output": [
+        "GUIDER"
+      ],
+      "output_node": false
+    },
+    "KSamplerSelect": {
+      "input": {
+        "required": {
+          "sampler_name": [
+            "STRING"
+          ]
+        }
+      },
+      "output": [
+        "SAMPLER"
+      ],
+      "output_node": false
+    },
+    "ManualSigmas": {
+      "input": {
+        "required": {
+          "sigmas": [
+            "STRING"
+          ]
+        }
+      },
+      "output": [
+        "SIGMAS"
+      ],
+      "output_node": false
+    },
+    "SamplerCustomAdvanced": {
+      "input": {
+        "required": {
+          "noise": [
+            "NOISE"
+          ],
+          "guider": [
+            "GUIDER"
+          ],
+          "sampler": [
+            "SAMPLER"
+          ],
+          "sigmas": [
+            "SIGMAS"
+          ],
+          "latent_image": [
+            "LATENT"
+          ]
+        }
+      },
+      "output": [
+        "LATENT",
+        "LATENT"
+      ],
+      "output_node": false
+    },
+    "VAEDecode": {
+      "input": {
+        "required": {
+          "samples": [
+            "LATENT"
+          ],
+          "vae": [
+            "VAE"
+          ]
+        }
+      },
+      "output": [
+        "IMAGE"
+      ],
+      "output_node": false
+    },
+    "CreateVideo": {
+      "input": {
+        "required": {
+          "images": [
+            "IMAGE"
+          ],
+          "fps": [
+            "FLOAT"
+          ]
+        }
+      },
+      "output": [
+        "VIDEO"
+      ],
+      "output_node": false
+    },
+    "SaveVideo": {
+      "input": {
+        "required": {
+          "video": [
+            "VIDEO"
+          ],
+          "format": [
+            "STRING"
+          ],
+          "codec": [
+            "STRING"
+          ],
+          "filename_prefix": [
+            "STRING"
+          ]
+        }
+      },
+      "output": [],
+      "output_node": true
+    },
+    "CLIPTextEncode": {
+      "input": {
+        "required": {
+          "clip": [
+            "CLIP"
+          ],
+          "text": [
+            "STRING"
+          ]
+        }
+      },
+      "output": [
+        "CONDITIONING"
+      ],
+      "output_node": false
+    },
+    "CheckpointLoaderSimple": {
+      "input": {
+        "required": {
+          "ckpt_name": [
+            [
+              "fixture-ltx.safetensors"
+            ]
+          ]
+        }
+      },
+      "output": [
+        "MODEL",
+        "CLIP",
+        "VAE"
+      ],
+      "output_node": false
+    },
+    "CLIPLoader": {
+      "input": {
+        "required": {
+          "clip_name": [
+            [
+              "fixture-t5.safetensors"
+            ]
+          ],
+          "type": [
+            "STRING"
+          ],
+          "device": [
+            "STRING"
+          ]
+        }
+      },
+      "output": [
+        "CLIP"
+      ],
+      "output_node": false
+    }
+  }
+}
