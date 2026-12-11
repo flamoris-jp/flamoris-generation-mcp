@@ -523,7 +523,7 @@ def create_server(
     )
     async def begin_input_upload(
         upload_id: Annotated[str, Field(pattern=r"^[a-f0-9]{32}$", max_length=32)],
-        mime_type: Literal["image/png", "image/jpeg", "image/webp", "audio/wav"],
+        mime_type: Literal["image/png", "image/jpeg", "image/webp", "audio/wav", "video/mp4"],
         size_bytes: Annotated[StrictInt, Field(ge=1, le=8 * 1024**2)],
         sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$", max_length=64)],
     ) -> dict[str, Any]:
