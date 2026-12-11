@@ -1,3 +1,9 @@
+# flamoris-generation-mcp 1.6.0
+
+Embeds Controller 1.6.0 for opt-in native ComfyUI YuE2 composition/music generation alongside LTX-Video, SeedVR2, RIFE and SeedVC. Retains the same 25 external MCP tools, shared authenticated internal HTTP authority, immutable inputs/assets and unknown/no-replay fences. Package and frozen Docker dependencies use the same reviewed Controller commit.
+
+Existing schema-5 YuE2 and saved data/settings remain. Software delivery does not enable native models/nodes, switch GPU runtimes or attest real audio/video quality. Operator approval and joint GPU/browser acceptance remain separate.
+
 # flamoris-generation-mcp 1.5.0
 
 Matched four-profile ComfyUI release. LTX-Video, SeedVR2, RIFE and SeedVC integration; operator approval and live GPU acceptance remain separate.
