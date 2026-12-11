@@ -1,3 +1,7 @@
+# flamoris-generation-mcp 1.5.0
+
+Matched four-profile ComfyUI release. LTX-Video, SeedVR2, RIFE and SeedVC integration; operator approval and live GPU acceptance remain separate.
+
 # flamoris-generation-mcp 1.4.1
 
 Pins the matched Controller for optional Speech Speaker CFG and KV Scale overrides through the existing recipe/HTTP/MCP authority. No public tool/schema expansion or new runtime activation. Existing no-reference/reference jobs, managed inputs and unknown/no-replay fences are retained.

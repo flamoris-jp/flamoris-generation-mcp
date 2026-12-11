@@ -36,7 +36,7 @@ def clip(fps=16, frames=5):
 
 @pytest.mark.parametrize("mode", ["i2v", "flf2v"])
 @pytest.mark.parametrize("output_schema", ["legacy", "native_v3"])
-@pytest.mark.parametrize("family", ["wan", "h3"])
+@pytest.mark.parametrize("family", ["wan", "h3", "ltx"])
 async def test_mcp_video_and_internal_http_share_inputs_jobs_and_verified_transfer(
     settings, fake, tmp_path, monkeypatch, mode, output_schema, family
 ):
@@ -73,6 +73,20 @@ async def test_mcp_video_and_internal_http_share_inputs_jobs_and_verified_transf
                 "required": True,
                 "targets": [{"node": "14", "input": "image"}],
             }
+    if family == "ltx":
+        if mode != "i2v":
+            pytest.skip("Initial LTX profile is I2V only")
+        fixture = json.loads(
+            (Path(__file__).parent / "fixtures/ltx-video-contract.json").read_text()
+        )
+        body, info = fixture["registration"], fixture["object_info"]
+        for folder, name in (
+            ("checkpoints", "fixture-ltx.safetensors"),
+            ("text_encoders", "fixture-t5.safetensors"),
+        ):
+            path = settings.model_root / folder / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"synthetic fixture, not weights")
     output_id = body["declaration"]["output"]["node"]
     if output_schema == "native_v3":
         native = json.loads((Path(__file__).parent / "fixtures/native-video-v3.json").read_text())
@@ -91,7 +105,7 @@ async def test_mcp_video_and_internal_http_share_inputs_jobs_and_verified_transf
             "controller_token": SecretStr("fixture-controller-credential-32chars"),
         }
     )
-    data = clip(24, 22) if family == "h3" else clip()
+    data = clip(24, 22) if family == "h3" else clip(16, 9) if family == "ltx" else clip()
 
     def handle(request):
         if request.url.path.startswith("/object_info/"):
@@ -116,7 +130,11 @@ async def test_mcp_video_and_internal_http_share_inputs_jobs_and_verified_transf
             definition = (await client.call_tool("comfy.register", body)).structured_content
             assert definition["video"]["mode"] == mode
             assert definition["video"]["profile"] == (
-                "minimax-h3-video-v1" if family == "h3" else "wan-video-v1"
+                "minimax-h3-video-v1"
+                if family == "h3"
+                else "ltx-video-v1"
+                if family == "ltx"
+                else "wan-video-v1"
             )
             assert definition["readiness"]["generation_verified"] is False
             images = {}
