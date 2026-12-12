@@ -1,5 +1,7 @@
 # FLAMORIS Generation MCP
 
+Version 1.6.1 fixes empty native LoadVideo selectors in the fixed SeedVR2/RIFE preflight through the matched Controller. Existing tools and Studio contracts remain compatible.
+
 Version 1.6.0 embeds native ComfyUI YuE2 composition/music alongside LTX, SeedVR2, RIFE and SeedVC through the existing 25 tools. See [native YuE2](docs/YUE2_NATIVE_MUSIC.md). Operator enablement and real GPU/browser acceptance remain separate.
 
 Version 1.4.0 adds [bounded Real-ESRGAN single-image enlargement](docs/IMAGE_UPSCALE.md)
