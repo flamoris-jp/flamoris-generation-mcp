@@ -1,3 +1,9 @@
+# flamoris-generation-mcp 1.6.1
+
+Embeds Controller 1.6.1 to fix SeedVR2/RIFE preflight with an empty native LoadVideo upload selector before managed input staging. The static single-select video-upload exception does not relax model choices, image declaration validation or remote/dynamic/multiselect rejection.
+
+The same 25 external tools, Studio HTTP contract and shared job/unknown/no-replay behavior remain. Package and frozen Docker dependencies pin the same Controller source. Upgrade coverage uses the published 1.6.0 predecessor while retaining settings and data. Model/node enablement and actual GPU acceptance remain separate.
+
 # flamoris-generation-mcp 1.6.0
 
 Embeds Controller 1.6.0 for opt-in native ComfyUI YuE2 composition/music generation alongside LTX-Video, SeedVR2, RIFE and SeedVC. Retains the same 25 external MCP tools, shared authenticated internal HTTP authority, immutable inputs/assets and unknown/no-replay fences. Package and frozen Docker dependencies use the same reviewed Controller commit.
