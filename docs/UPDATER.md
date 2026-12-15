@@ -1,23 +1,38 @@
-> The historical 1.2.0 distribution candidate embeds Controller 1.2.0 and declares upgrades from 1.1.1. Its amd64/arm64 CI installs the published predecessor and checks settings/data preservation. This is a source/distribution compatibility statement, not an installed-host inventory. Controller is an embedded library; install/update only the runnable Generation MCP package.
+# Generation MCP 2.0.0 の配布と更新
 
-> 1.0.10 matches Studio 1.0.10 and Controller 1.0.7 for automatic speech duration. Publication/live acceptance are separate.
+[2.0.0の配布カタログ](https://github.com/flamoris-jp/flamoris-generation-mcp/releases/download/v2.0.0/catalog.json)には
+Linux amd64・arm64用のイメージと、組み込みのGeneration Controller 2.0.0の情報が含まれます。
+Controllerを別サービスとして導入する必要はありません。
 
-> Release target 1.0.9 embeds Controller 1.0.6. Reconcile settled unknown speech before updating; installation preserves pending reservations and explicit timeout settings. Source validation is separate from publication and actual-host acceptance.
+## 旧独立版YuE2を使っていた環境
 
-# Repository-owned Updater release 1.0.9
+更新後は旧方式の `music-generate` を実行できません。
+更新前に旧版で未確定の要求を照合し、必要な出力を取得して保存してください。
+保存済みIDと取得済みのアーカイブは維持します。旧レシピの自動変換や再送は行いません。
+未確定の予約が残る場合は[復旧手順](LEGACY_RETIREMENT.md)を確認してください。
+
+旧設定 `FLAMORIS_YUE2_CONFIG` と旧出力専用のマウントは運用側で個別に解除してください。
+メディアと `FLAMORIS_YUE2_COMFY_CONFIG` は残します。
+[ComfyUI版](YUE2_NATIVE_MUSIC.md)の作曲と音楽生成には別途ノードとモデルの承認が必要です。
+採譜の設定は独立しています。
+
+## 配布と互換性
 
 インストールを始める前に、[入力値の用途・取得元・自動生成と導入後の設定](FIRST_SETUP.md)を確認してください。Updaterの項目名だけで値を推測せず、このアプリの手順に沿って進めます。
 
 このリポジトリがソース・ビルド・Release・配布物・インストールカタログを管理します。Updaterは配布物を集め直さず、カタログに記載したこのリポジトリのReleaseから、選択したアプリとCPU向けのファイルだけを取得します。
 
 公開成功後のカタログURL：
-`https://github.com/flamoris-jp/flamoris-generation-mcp/releases/download/v1.0.9/catalog.json`
+`https://github.com/flamoris-jp/flamoris-generation-mcp/releases/download/v2.0.0/catalog.json`
 
 `.github/workflows/publish-updater-release.yml` はこのアプリだけをamd64/arm64でビルドし、固定image IDまたは完全なoffline wheelhouse、ファイルのSHA-256、設定と起動方法をカタログへ記録します。`release/install-recipe.json` がアプリ所有のインストール定義です。公開前にUpdater自身の型と実際のprofile展開処理で検証します。検証用のUpdater依存はCIツール環境だけに入れ、アプリのランタイムへは追加しません。
 
-Release/tagが存在する場合は上書きしません。以前の集中配布と別のパッチ版で、URL・バイト列・カタログ内容の衝突を避けます。`compatible_from` は1.0.2から1.0.8までを宣言します。設定ファイル、既存mount、Job・Workflowの保存形式を維持して実行imageを更新します。1.0.8からの更新は、公開済み旧imageを使ったCIで設定・保存ファイルの維持と新imageの起動を確認します。その他の宣言済み互換版について、同じ更新検証を実施済みとは主張しません。
+既存のReleaseとタグは上書きしません。更新元の一覧は
+[インストール定義](../release/install-recipe.json)の `compatible_from` を参照してください。
+CIでは1.6.1からの更新で設定、マウント、保存データの維持と両パッケージの版を確認します。
+他の更新元すべてで同じ検証を行ったことや、旧機能を実行できることは意味しません。
 
-Controller 1.0.6はこのイメージ内の固定依存ライブラリです。カタログの`components`とイメージの版情報を一致させるため、Updater 1.0.10以降が必要です。別のControllerサービスを起動しません。ComfyUI・モデル・Irodori・Music等の既存ランタイムとそのプロファイルは別途設定します。
+カタログの `components` とイメージの版情報の照合には、Updater 1.0.10以降が必要です。別のControllerサービスを起動しません。ComfyUI・モデル・Irodori・Music等の既存ランタイムとそのプロファイルは別途設定します。
 
 Updater 1.0.10以降へ更新後、このURLをカタログ画面へ登録して個別に導入します。アプリ自身の接続トークン・DBパスワード等は必要な設定であり、Updaterのログイン認証とは別です。初回導入後の設定、実際のプロキシ/トンネル、GPU・モデル動作は運用時に確認します。CI・公開成功を実機受入として報告しません。設定・DB・データは実行ファイルの更新対象から分離します。
 
