@@ -1,5 +1,9 @@
 # FLAMORIS Generation MCP
 
+**2.0.0 removes standalone YuE2 execution.** See [upgrade guidance](docs/UPDATER.md)
+and [retained data](docs/LEGACY_RETIREMENT.md) before updating. ComfyUI composition
+and music generation retain their schema-15 recipes and use the existing 25 tools.
+
 Version 1.6.1 fixes empty native LoadVideo selectors in the fixed SeedVR2/RIFE preflight through the matched Controller. Existing tools and Studio contracts remain compatible.
 
 Version 1.6.0 embeds native ComfyUI YuE2 composition/music alongside LTX, SeedVR2, RIFE and SeedVC through the existing 25 tools. See [native YuE2](docs/YUE2_NATIVE_MUSIC.md). Operator enablement and real GPU/browser acceptance remain separate.
@@ -145,6 +149,6 @@ terms remain separate. FLAMORIS is provided as-is without guaranteed individual 
 
 Before filling the form, read [input values and post-install setup](docs/FIRST_SETUP.md) for each field's purpose, value source, generation behavior and remaining app configuration.
 
-See [repository-owned distribution](docs/UPDATER.md) for release 1.0.9, its catalog and post-install configuration. Publication and actual-host acceptance remain separately verified.
+See [repository-owned distribution](docs/UPDATER.md) for release 2.0.0, its catalog and post-install configuration. Publication and actual-host acceptance remain separately verified.
 
 Reference speech accepts a managed WAV through the existing upload/build/job tools; see [managed input limits](docs/MANAGED_INPUTS.md#reference-wav-uploads).

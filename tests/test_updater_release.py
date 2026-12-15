@@ -64,8 +64,9 @@ def test_both_platforms_use_own_repository_payloads_and_exact_checksums(candidat
             "1.4.1",
             "1.5.0",
             "1.6.0",
+            "1.6.1",
         ]
-        assert recipe["application"]["components"] == {"flamoris-generation-controller": "1.6.1"}
+        assert recipe["application"]["components"] == {"flamoris-generation-controller": "2.0.0"}
         prefix = (
             "https://github.com/flamoris-jp/"
             + recipe["application_id"]
@@ -121,6 +122,8 @@ def test_runtime_build_pins_and_image_labels_match_the_catalog():
     assert f'org.opencontainers.image.version="{project["version"]}"' in dockerfile
     components = json.loads(re.search(r"LABEL net.flamoris.components='([^']+)'", dockerfile)[1])
     assert components == recipe["application"]["components"]
+    assert recipe["release"] == recipe["application"]["release"] == project["version"]
+    assert components["flamoris-generation-controller"] == project["version"]
     controller = next(
         d for d in project["dependencies"] if d.startswith("flamoris-generation-controller[")
     )
@@ -153,3 +156,6 @@ def test_release_workflow_checks_and_publishes_the_current_package_version():
     workflow = (ROOT / ".github/workflows/publish-updater-release.yml").read_text()
     assert 'm.version("flamoris-generation-mcp") == "' + version + '"' in workflow
     assert "gh release create v" + version + " " in workflow
+    recipe = json.loads((ROOT / "release/install-recipe.json").read_text())["recipe"]
+    predecessor = recipe["compatible_from"][-1]
+    assert f"/releases/download/v{predecessor}/catalog-linux-" in workflow
