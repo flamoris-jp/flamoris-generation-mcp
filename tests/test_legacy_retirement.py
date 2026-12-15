@@ -49,7 +49,7 @@ async def test_retired_catalog_tools_fail_and_builtin_image_still_executes(setti
         assert fake.prompts[0]["prompt"]["7"]["class_type"] == "SaveImage"
 
 
-@pytest.mark.parametrize("schema", [2, 3])
+@pytest.mark.parametrize("schema", [2, 3, 5])
 def test_retired_saved_recipes_remain_discoverable_and_unchanged(settings, schema):
     store = WorkflowStore(ModelCatalog(settings), settings.workflow_dir)
     settings.workflow_dir.mkdir()
@@ -65,7 +65,7 @@ def test_retired_saved_recipes_remain_discoverable_and_unchanged(settings, schem
     assert path.read_text() == content
 
 
-@pytest.mark.parametrize("kind", ["schema2", "schema3", "delegation", "verification"])
+@pytest.mark.parametrize("kind", ["schema2", "schema3", "schema5", "delegation", "verification"])
 async def test_retired_active_debt_serves_status_without_replay_or_journal_mutation(
     stores, settings, fake, kind
 ):
@@ -121,7 +121,7 @@ async def test_retained_builtin_restart_keeps_exclusion_and_no_resubmission(stor
     assert len(fake.prompts) == 1
 
 
-@pytest.mark.parametrize("schema", [2, 3])
+@pytest.mark.parametrize("schema", [2, 3, 5])
 async def test_completed_retired_recipe_archives_remain_readable(stores, settings, fake, schema):
     recipes, jobs, _ = stores
     built = recipes.build("text-to-image", VALUES)

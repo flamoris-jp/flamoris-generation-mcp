@@ -11,7 +11,6 @@ import pytest
 from flamoris_generation_controller.capabilities import Capability, CapabilityRegistry
 from flamoris_generation_controller.jobs import GenerationBusyError, JobStore
 from flamoris_generation_controller.models import ModelCatalog
-from flamoris_generation_controller.music import MusicRecipe
 from flamoris_generation_controller.providers import (
     JobSnapshot,
     OutputRole,
@@ -24,11 +23,19 @@ from flamoris_generation_controller.providers.base import SubmissionRejected, Su
 from flamoris_generation_controller.transcription import TranscriptionRecipe
 from flamoris_generation_controller.transfers import AssetTransfers
 from flamoris_generation_controller.workflows import WorkflowStore
+from flamoris_generation_controller.yue2_native import SOURCE, NativeMusicConfig, NativeMusicRecipe
 from mcp import Client
 
 from flamoris_generation_mcp.config import Settings
 from flamoris_generation_mcp.provenance import ExternalProvenance
 from flamoris_generation_mcp.server import create_server
+
+CONFIG = NativeMusicConfig(
+    source_revision=SOURCE,
+    checkpoint="base.safetensors",
+    checkpoint_sha256="1" * 64,
+    node_manifest="sha256:" + "2" * 64,
+)
 
 
 class NativeFixture:
@@ -85,13 +92,13 @@ def context(settings):
         ModelCatalog(settings),
         settings.workflow_dir,
         speech_enabled=True,
-        music_enabled=True,
+        native_music_config=CONFIG,
         transcription_enabled=True,
     )
     identities = (
         ("comfyui", "image.generate", "text-to-image"),
         ("irodori", "speech.generate", "speech-no-reference"),
-        ("yue2", "music.generate", "music-generate"),
+        ("comfyui-music", "music.native.generate", "music-native-generate"),
         ("sheetsage2", "music.transcribe", "music-transcribe"),
     )
     fixtures = {provider: NativeFixture(provider) for provider, _, _ in identities}
@@ -120,12 +127,20 @@ def context(settings):
     ("template", "parameters", "flag", "recipe_type", "schema", "route"),
     [
         (
-            "music-generate",
+            "music-compose",
             {"style": "piano"},
-            "music_enabled",
-            MusicRecipe,
-            5,
-            ("yue2", "music.generate"),
+            "native_music_config",
+            NativeMusicRecipe,
+            15,
+            ("comfyui-music", "music.compose"),
+        ),
+        (
+            "music-native-generate",
+            {"style": "piano"},
+            "native_music_config",
+            NativeMusicRecipe,
+            15,
+            ("comfyui-music", "music.native.generate"),
         ),
         (
             "music-transcribe",
@@ -144,7 +159,7 @@ def test_native_workflows_are_independent_opt_in_saved_recipes(
     with pytest.raises(ValueError, match="disabled"):
         store.build(template, parameters)
     assert template not in {item["id"] for item in store.list()["descriptors"]}
-    setattr(store, flag, True)
+    setattr(store, flag, CONFIG if flag == "native_music_config" else True)
     built = store.build(template, parameters)
     assert built["schema_version"] == schema and built["prompt"] is None
     recipe = store.get(built["workflow_id"])
@@ -158,38 +173,24 @@ def test_native_workflows_are_independent_opt_in_saved_recipes(
     store.save(built["workflow_id"])
     store._recipes.clear()
     assert store.get(built["workflow_id"]) == recipe
-    setattr(store, flag, False)
+    setattr(store, flag, None if flag == "native_music_config" else False)
     with pytest.raises(ValueError, match="disabled"):
         store.get(built["workflow_id"])
 
 
 def test_configuration_uses_explicit_independent_paths(monkeypatch):
-    assert Settings().yue2_config is None and Settings().sheetsage2_config is None
-    monkeypatch.setenv("FLAMORIS_YUE2_CONFIG", "/configured/yue2.json")
+    assert Settings().yue2_comfy_config is None and Settings().sheetsage2_config is None
+    monkeypatch.setenv("FLAMORIS_YUE2_COMFY_CONFIG", "/configured/native.json")
     monkeypatch.setenv("FLAMORIS_SHEETSAGE2_CONFIG", "/configured/sheetsage2.json")
     settings = Settings.from_env()
-    assert settings.yue2_config == Path("/configured/yue2.json")
+    assert settings.yue2_comfy_config == Path("/configured/native.json")
     assert settings.sheetsage2_config == Path("/configured/sheetsage2.json")
     assert settings.irodori_config is None
 
 
-async def test_configured_unavailable_music_keeps_image_and_tool_schema(
-    settings, fake, tmp_path, monkeypatch
-):
-    from flamoris_generation_controller.music import YUE2_SOURCE_REVISION
+async def test_unavailable_transcription_keeps_image_and_tool_schema(settings, fake, tmp_path):
     from flamoris_generation_controller.transcription import SHEETSAGE2_ENTRYPOINT_SHA256
 
-    yue = tmp_path / "yue2.json"
-    yue.write_text(
-        json.dumps(
-            {
-                "url": "http://127.0.0.1:1",
-                "source_revision": YUE2_SOURCE_REVISION,
-                "model_revision": "fixture",
-                "timeout_seconds": 1,
-            }
-        )
-    )
     # Health checks validate the resource manifest without loading a model.
     sheet = tmp_path / "sheetsage2.json"
     sheet.write_text(
@@ -205,21 +206,7 @@ async def test_configured_unavailable_music_keeps_image_and_tool_schema(
     baseline = create_server(settings, transport=httpx.MockTransport(fake.handle))
     async with Client(baseline) as client:
         schemas = {tool.name: tool.input_schema for tool in (await client.list_tools()).tools}
-    configured = settings.model_copy(update={"yue2_config": yue, "sheetsage2_config": sheet})
-    from flamoris_generation_controller.providers.yue2 import Yue2Provider
-
-    def offline(request):
-        raise httpx.ConnectError("fixture unavailable", request=request)
-
-    monkeypatch.setattr(
-        "flamoris_generation_controller.runtime.Yue2Provider",
-        lambda config, root, *, output_root=None: Yue2Provider(
-            config,
-            root,
-            client=httpx.AsyncClient(transport=httpx.MockTransport(offline)),
-            output_root=output_root,
-        ),
-    )
+    configured = settings.model_copy(update={"sheetsage2_config": sheet})
     server = create_server(configured, transport=httpx.MockTransport(fake.handle))
     async with Client(server) as client:
         assert {
@@ -228,20 +215,19 @@ async def test_configured_unavailable_music_keeps_image_and_tool_schema(
         health = (await client.call_tool("system.health")).structured_content
         assert health["healthy"] is True
         availability = {item["id"]: item["available"] for item in health["providers"]}
-        assert availability == {"comfyui": True, "yue2": False, "sheetsage2": False}
+        assert availability == {"comfyui": True, "sheetsage2": False}
         listing = (await client.call_tool("workflows.list")).structured_content
         native = {item["id"]: item for item in listing["descriptors"] if item["kind"] == "native"}
-        assert set(native) == {"music-generate", "music-transcribe"}
+        assert set(native) == {"music-transcribe"}
         assert all(item["readiness"] == {"status": "not-attested"} for item in native.values())
         capabilities = (await client.call_tool("capabilities.list")).structured_content
         assert {item["id"]: item["available"] for item in capabilities["capabilities"]} == {
             "image.generate": True,
-            "music.generate": False,
             "music.transcribe": False,
         }
 
 
-@pytest.mark.parametrize("provider_id", ["yue2", "sheetsage2"])
+@pytest.mark.parametrize("provider_id", ["comfyui-music", "sheetsage2"])
 async def test_music_shares_reservation_with_image_speech_and_transcription(settings, provider_id):
     _, fixtures, _, _, jobs, built = context(settings)
     submitted = await jobs.submit(built[provider_id])
@@ -257,16 +243,17 @@ async def test_music_shares_reservation_with_image_speech_and_transcription(sett
 
 async def test_submission_race_uses_one_existing_authority(settings):
     _, fixtures, _, _, jobs, built = context(settings)
-    fixtures["yue2"].entered, fixtures["yue2"].release = asyncio.Event(), asyncio.Event()
-    task = asyncio.create_task(jobs.submit(built["yue2"]))
-    await fixtures["yue2"].entered.wait()
+    provider = fixtures["comfyui-music"]
+    provider.entered, provider.release = asyncio.Event(), asyncio.Event()
+    task = asyncio.create_task(jobs.submit(built["comfyui-music"]))
+    await provider.entered.wait()
     with pytest.raises(GenerationBusyError, match="submitting"):
         await jobs.submit(built["sheetsage2"])
-    fixtures["yue2"].release.set()
-    assert (await task)["provider_id"] == "yue2"
+    provider.release.set()
+    assert (await task)["provider_id"] == "comfyui-music"
 
 
-@pytest.mark.parametrize("provider_id", ["yue2", "sheetsage2"])
+@pytest.mark.parametrize("provider_id", ["comfyui-music", "sheetsage2"])
 async def test_music_rejection_releases_and_ambiguity_is_durable_without_retry(
     settings, provider_id
 ):
@@ -288,7 +275,7 @@ async def test_music_rejection_releases_and_ambiguity_is_durable_without_retry(
     assert len(provider.requests) == 2
 
 
-@pytest.mark.parametrize("provider_id", ["yue2", "sheetsage2"])
+@pytest.mark.parametrize("provider_id", ["comfyui-music", "sheetsage2"])
 async def test_restart_does_not_clear_cancel_pending_or_accept_disabled_native(
     settings, provider_id
 ):
@@ -298,7 +285,10 @@ async def test_restart_does_not_clear_cancel_pending_or_accept_disabled_native(
     restarted = JobStore(workflows, providers, capabilities, settings.output_dir)
     with pytest.raises(GenerationBusyError):
         await restarted.submit(built["comfyui"])
-    setattr(workflows, "music_enabled" if provider_id == "yue2" else "transcription_enabled", False)
+    if provider_id == "comfyui-music":
+        workflows.native_music_config = None
+    else:
+        workflows.transcription_enabled = False
     with pytest.raises(ValueError, match="Invalid execution reservation"):
         JobStore(workflows, providers, capabilities, settings.output_dir)
 
@@ -366,21 +356,21 @@ async def test_completed_transcription_recovers_validated_input_receipt_without_
 async def test_music_multiple_assets_have_stable_roles_and_provenance_after_restart(settings):
     workflows, fixtures, providers, capabilities, jobs, built = context(settings)
     provenance = ExternalProvenance(issuer="hub", subject="creative-client")
-    submitted = await jobs.submit(built["yue2"], provenance=provenance)
-    provider = fixtures["yue2"]
+    submitted = await jobs.submit(built["comfyui-music"], provenance=provenance)
+    provider = fixtures["comfyui-music"]
     provider.state = JobSnapshot(
         status="completed",
         metadata={"external_provenance": {"issuer": "evil", "subject": "forged"}},
         outputs=(
             ProviderOutput(
-                "audio", "audio.wav", "audio", "audio/wav", OutputRole("audio", "audio")
+                "audio", "music.wav", "audio", "audio/wav", OutputRole("audio", "audio")
             ),
             ProviderOutput(
                 "score", "score.abc", "score", "text/vnd.abc", OutputRole("score", "score")
             ),
             ProviderOutput(
                 "metadata",
-                "replay.json",
+                "request.json",
                 "metadata",
                 "application/json",
                 OutputRole("metadata", "metadata"),

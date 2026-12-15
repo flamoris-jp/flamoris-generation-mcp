@@ -39,6 +39,12 @@ async def test_native_music_build_and_shared_admission_through_mcp(
         catalog = (await client.call_tool("workflows.list")).structured_content
         descriptors = {d["id"]: d for d in catalog["descriptors"]}
         assert {"music-compose", "music-native-generate"} <= set(descriptors)
+        assert "music-generate" not in descriptors
+        retired = await client.call_tool(
+            "workflows.build", {"template": "music-generate", "parameters": {"style": "synthetic"}}
+        )
+        assert retired.is_error and "retired" in retired.content[0].text
+        assert requests == []
         built = (
             await client.call_tool(
                 "workflows.build",

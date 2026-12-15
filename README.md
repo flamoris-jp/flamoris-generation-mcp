@@ -24,8 +24,10 @@ Registration/versioning, automatic graph qualification, v3 composition and
 Generation-to-Runtime delegation were removed. Nothing is migrated or recreated
 in Generation Controller. The retained domain is now extracted into its MCP-free package; the deleted subsystem is not copied.
 
-Original bounded builtin Image recipes and the opt-in native Irodori, YuE2 and
-SheetSage2 recipes remain in the pinned Controller package. This facade constructs
+Original bounded builtin Image recipes and opt-in Irodori, ComfyUI YuE2 and
+SheetSage2 recipes remain in the pinned Controller package. The standalone YuE2
+provider has been retired. See [Music profiles](docs/MUSIC_PROVIDERS.md) for the
+current templates and archive handling. This facade constructs
 one Controller runtime and calls its ordinary typed contract. Studio calls the
 authenticated non-MCP HTTP API hosted on the same listener. Both paths share jobs,
 inputs, assets and one reservation. Source contracts and CI are documented here; environment-specific acceptance

@@ -1,4 +1,7 @@
-# Pinned Music provider contract research
+# Historical Music provider contract research
+
+The standalone implementation described here was retired. For supported profiles
+and settings, see [Music providers](MUSIC_PROVIDERS.md).
 
 Research slice for #31 and #25, inspected 2026-10-03. This records upstream source
 contracts, not deployed-version equivalence or real-runtime acceptance. Music

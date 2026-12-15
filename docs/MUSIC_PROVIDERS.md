@@ -7,7 +7,8 @@ orchestration authority is introduced.
 
 | Operator configuration | Template | Capability | Provider | Saved recipe |
 | --- | --- | --- | --- | --- |
-| `FLAMORIS_YUE2_CONFIG` | `music-generate` | `music.generate` | `yue2` | schema 5 |
+| `FLAMORIS_YUE2_COMFY_CONFIG` | `music-compose` | `music.compose` | `comfyui-music` | schema 15 |
+| `FLAMORIS_YUE2_COMFY_CONFIG` | `music-native-generate` | `music.native.generate` | `comfyui-music` | schema 15 |
 | `FLAMORIS_SHEETSAGE2_CONFIG` | `music-transcribe` | `music.transcribe` | `sheetsage2` | schema 6 |
 
 Both configurations are unset by default. An operator must select trusted local
@@ -18,87 +19,14 @@ explicit. A configured provider never grants Image workflow attestation or
 automatic runtime activation. Native recipes reject Image definition version,
 digest and `require_ready` preconditions.
 
-## Music generation
+## Music composition and generation
 
-The YuE2 profile pins `ServeurpersoCom/yue2.cpp` revision
-`decfe04c2ae2f8c73855832a56ddda0fce849407`. It submits one fixed full-CoT
-single-track synthesis request to the verified `/synth` API and observes only the
-returned execution ID through `/job`. Its bounded multipart result is normalized
-to WAV audio, ABC score and JSON replay metadata. This is a synthesis profile;
-there is no advertised `music.plan` operation or CLI execution shortcut.
-
-Point `FLAMORIS_YUE2_CONFIG` to an operator-owned JSON file such as:
-
-```json
-{
-  "url": "http://localhost:8080",
-  "source_revision": "decfe04c2ae2f8c73855832a56ddda0fce849407",
-  "model_revision": "operator-verified-model-identity",
-  "timeout_seconds": 30,
-  "execution_timeout_seconds": 1800
-}
-```
-
-The configured source/model identities are declarations checked against this
-adapter contract; HTTP health does not cryptographically attest a remote binary
-or its loaded weights. Record those installed identities during qualification.
-The URL cannot contain credentials, query or fragment. Redirects and environment
-HTTP proxies are disabled. An unavailable health preflight rejects before
-synthesis submission; a lost response after submission retains unknown capacity.
-
-```json
-{
-  "template": "music-generate",
-  "parameters": {
-    "style": "gentle piano instrumental",
-    "lyrics": "",
-    "seconds": 30,
-    "steps": 32,
-    "seed": 1234,
-    "lm_seed": 1234
-  }
-}
-```
-
-Pass that object to `workflows.build`, then pass the returned `workflow_id` to
-`jobs.submit`. Style is required and bounded to 1,024 characters / 4,096 UTF-8
-bytes. Lyrics are optional and bounded to 4,096 characters / 16,384 bytes.
-Duration is 1–120 seconds, steps 1–64, and both seeds are integers from zero to
-`2**53-1`. The profile fixes full CoT, one track and WAV16 output. Callers cannot
-select a provider URL, filesystem path, raw graph, model or subprocess argument.
-
-YuE2's scoped cancel request is an acknowledgement, not proof of physical
-settlement. A cancel-requested/unknown job retains shared capacity until its
-execution reports a definite terminal state. Missing history, timeout and lost
-submission acknowledgements never trigger generation replay or automatic release.
-
-## Operator media directory
-
-The matched Controller supports optional `FLAMORIS_YUE2_OUTPUT_ROOT`. Set it to
-an existing writable directory in the Generation process's filesystem to publish
-validated Music outputs as a dated per-generation bundle: `audio.wav`,
-`score.abc` and `replay.json`. The setting is unset by default.
-
-In a container, bind the chosen host media directory to a dedicated writable
-path and set the variable to that container path. Preserve the existing
-`FLAMORIS_OUTPUT_DIR` and `FLAMORIS_WORKFLOW_DIR` mounts: they retain private job
-journals, generated archives, staging and recipes. Output copies are for the
-operator and never become API asset sources. `assets.delete` removes a managed
-archive copy only; published bundles need separate operator cleanup.
-
-The root is not created implicitly; symlink roots and existing bundle collisions
-fail publication without failing/replaying completed generation. Failure appears
-as `output_publication.status=failed` in snapshot metadata and a constant warning
-in service logs. Bundles request directory mode 0750/file mode 0640, subject to
-umask/ACLs. Authorize operator read access without opening private Job storage.
-
-See [Controller storage rules](https://github.com/flamoris-jp/flamoris-generation-controller/blob/main/docs/STORAGE.md)
-for repeat polling, incomplete-bundle handling and cleanup. This requires the
-matching updated Controller dependency; the already published 1.0.2 image does
-not include this setting. The current Updater install recipe does not add this
-optional mount. Record extra bindings with the deployment owner rather than
-treating a Docker-only edit as an Updater profile migration. Release publication,
-host configuration and real generation acceptance are separate steps.
+Use the [native ComfyUI music profile](YUE2_NATIVE_MUSIC.md) for ABC
+composition and audio generation from a generated or supplied score. Both use
+the existing Controller and asset store. Removing the standalone HTTP provider
+does not remove SheetSage2 or require transcription to enable music.
+[Retired recipes and archives](LEGACY_RETIREMENT.md) describes upgrade preparation,
+including the obsolete standalone output mount.
 
 ## Audio transcription
 

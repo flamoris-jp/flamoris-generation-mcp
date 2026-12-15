@@ -1,4 +1,16 @@
-# Custom ComfyWorkFlow subsystem retirement
+# Retired workflows and retained data
+
+## Standalone YuE2
+
+The Controller no longer loads the standalone HTTP provider, builds `music-generate`
+or publishes a second music copy. Remove `FLAMORIS_YUE2_CONFIG` and the optional
+`FLAMORIS_YUE2_OUTPUT_ROOT` binding during deployment. Keep existing files, the
+shared asset store and `FLAMORIS_YUE2_COMFY_CONFIG`. [Native music](YUE2_NATIVE_MUSIC.md)
+uses schema 15. There is no implicit conversion of old recipes to a different model.
+Materialize wanted provider outputs with the previous compatible version before
+upgrading. The archive APIs can still serve materialized copies.
+
+## Custom ComfyWorkFlow subsystem
 
 Authority: [AI #18](https://github.com/flamoris-jp/flamoris-ai/issues/18) and
 [Generation #67](https://github.com/flamoris-jp/flamoris-generation-mcp/issues/67).
@@ -8,7 +20,7 @@ live operations and deletion of persisted data are outside this change.
 | Removed source / surface | Retained contract |
 | --- | --- |
 | Registry, definition versions, v2 binding/profile and example definitions | Original schema-1 Image templates and generic `WorkflowStore` |
-| v3 composition/compiler, qualification and Image v3 provider lowering | Schema-4 Speech, schema-5 Music and schema-6 transcription recipes |
+| v3 composition/compiler, qualification and Image v3 provider lowering | Schema-4 Speech, schema-6 transcription and schema-15 native Music recipes |
 | Verification/attestation and Runtime evidence/delegation/cleanup modules | One ordinary job authority, provenance, uncertainty and existing retention ledgers |
 | `workflows.register`, `workflows.verify`, `workflows.v3.*` | `workflows.list/build/save`, jobs, assets and managed input/upload APIs |
 
@@ -24,15 +36,15 @@ retired subsystem; historical receipts below retain their original scope.
 ## Data and uncertainty
 
 The cleanup never deletes saved definitions/recipes, assets, immutable inputs,
-historical evidence or active journals. Schema-2/3 saved IDs remain discoverable,
-but build/get/save/submit reject custom execution explicitly. The old optional
+historical evidence or active journals. Schema-2/3/5 saved IDs remain discoverable,
+but build/get/save/submit reject retired recipes explicitly. The old optional
 build definition/readiness pins reject; an unknown template cannot select a builtin.
 Completed old-recipe archives remain available through the retained read,
 retrieval and deletion APIs. Caller authorization remains at the owning ingress;
 an upstream identifier is not an ownership grant. These archives are not
 executable graphs and receive no fabricated readiness.
 
-Startup recognizes old schema-2/3, definition, verification or Runtime-delegation
+Startup recognizes old schema-2/3/5, definition, verification or Runtime-delegation
 active debt without importing the removed modules. Status reports unknown with
 `retired_feature_requires_reconciliation`; the busy reservation and original
 `active.json` stay intact across repeated restarts. The new package never polls,
