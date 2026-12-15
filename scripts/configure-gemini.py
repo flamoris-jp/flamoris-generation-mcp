@@ -40,16 +40,28 @@ class Parser(argparse.ArgumentParser):
 
 
 def count(value):
+    if value == "unlimited":
+        return value
     if not re.fullmatch(r"(?:0|[1-9][0-9]{0,3}|10000)", value):
-        raise argparse.ArgumentTypeError("Expected 0 through 10000")
+        raise argparse.ArgumentTypeError("Expected unlimited or 0 through 10000")
     return int(value)
 
 
 def arguments(argv):
     parser = Parser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--env-file", required=True, type=Path, help="Absolute config/runtime.env")
-    parser.add_argument("--image-calls", required=True, type=count, help="0 disables images")
-    parser.add_argument("--video-calls", required=True, type=count, help="0 disables video")
+    parser.add_argument(
+        "--image-calls",
+        required=True,
+        type=count,
+        help="unlimited removes the cap, 0 disables images",
+    )
+    parser.add_argument(
+        "--video-calls",
+        required=True,
+        type=count,
+        help="unlimited removes the cap, 0 disables video",
+    )
     parser.add_argument("--replace-key", action="store_true", help="Replace an existing inline key")
     parser.add_argument(
         "--check-models",
@@ -220,7 +232,7 @@ def main(argv=None):
     except (OSError, ValueError, EOFError, KeyboardInterrupt, getpass.GetPassWarning):
         print("Setup interrupted or storage unavailable. Check the configuration.", file=sys.stderr)
         return 1
-    print(f"Monthly limits configured: images {args.image_calls}, video {args.video_calls}.")
+    print(f"Google routes configured: images {args.image_calls}, video {args.video_calls}.")
     print("Apply with a managed container update. No service was restarted or media generated.")
     return 0
 

@@ -1,6 +1,6 @@
 # Paid image workflow
 
-The shared Controller supports the optional [Nano Banana recipe](https://github.com/flamoris-jp/flamoris-generation-controller/blob/cdd4d725aacdf9807654cf8a5ae79e3e6e2483df/docs/NANO_BANANA.md).
+The shared Controller supports the optional [Nano Banana recipe](https://github.com/flamoris-jp/flamoris-generation-controller/blob/8bd6569cfe5adfcba0ae9bb698ab55d42bfabfd2/docs/NANO_BANANA.md).
 No new MCP tools or Hub catalog changes. The hosting service reads
 FLAMORIS_NANO_API_KEY or FLAMORIS_NANO_KEY_FILE and the separate image and video limits through CoreSettings.
 Only enable for trusted callers approved to spend and transmit content to Google.
@@ -18,18 +18,18 @@ select it as a reference for the new video request.
 
 ## Enable on an existing installation
 
-Use a private terminal on the service host. Choose monthly attempt limits for images
-and videos separately, including unsuccessful or unconfirmed calls. Zero disables that
-route. All clients authorized for generation share the key and limits. These controls
+Use a private terminal on the service host. Use `unlimited` for both routes to remove local monthly caps.
+Explicit values 1–10000 count attempts per month, including unsuccessful or
+unconfirmed calls. Zero disables a route. All authorized clients share the key. These controls
 do not enforce a currency budget. Review the service account billing settings.
 
 Run the following before a managed container update, substituting the installed
-configuration path and the approved limits. The helper accepts the key only through
+configuration path. The helper accepts the key only through
 a hidden terminal prompt. It checks both configured models without generating media.
 
 ```sh
 sudo python3 -I scripts/configure-gemini.py --env-file /absolute/path/config/runtime.env \
-  --image-calls "$IMAGE_LIMIT" --video-calls "$VIDEO_LIMIT" --check-models
+  --image-calls unlimited --video-calls unlimited --check-models
 ```
 
 The existing runtime.env must be a root-owned regular file with mode 0600.

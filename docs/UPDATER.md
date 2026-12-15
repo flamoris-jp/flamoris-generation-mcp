@@ -4,7 +4,7 @@
 Linux amd64・arm64用のイメージと、組み込みのGeneration Controller 2.1.0の情報が含まれます。
 Controllerを別サービスとして導入する必要はありません。
 
-Google連携は既定で無効です。利用する場合は更新前に[共有キーと月ごとの利用上限](NANO_BANANA.md)を設定してください。
+Google連携は既定で無効です。利用する場合は更新前に[共有キーと利用設定](NANO_BANANA.md)を設定してください。
 
 ## 旧独立版YuE2を使っていた環境
 

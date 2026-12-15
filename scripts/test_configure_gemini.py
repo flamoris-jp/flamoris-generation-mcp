@@ -42,6 +42,17 @@ class TestOperator(unittest.TestCase):
     def edit(self, *options):
         setup.edit(self.directory, setup.arguments([*self.argv, *options]))
 
+    def test_unlimited_replaces_existing_limits_without_changing_key(self):
+        self.path.write_bytes(
+            BASE + f"{setup.KEY}={FAKE_KEY}\n{setup.IMAGES}=30\n{setup.VIDEOS}=5\n".encode()
+        )
+        self.argv[-3:] = ["unlimited", "--video-calls", "unlimited"]
+        self.edit()
+        saved = setup.parse(self.path.read_bytes())
+        self.assertEqual(saved[setup.KEY], FAKE_KEY)
+        for route in (setup.IMAGES, setup.VIDEOS):
+            self.assertEqual(saved[route], "unlimited")
+
     def test_private_atomic_idempotent_update(self):
         self.path.write_bytes(BASE + b"FLAMORIS_NANO_KEY_FILE=\r\n")
         before = self.path.stat()
