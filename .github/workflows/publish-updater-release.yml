@@ -54,7 +54,10 @@ jobs:
           path: dist/release/
   publish:
     needs: build
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    # Keep all checks and both builds on source-only merges. Suppress publication only.
+    if: >-
+      github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+      (github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip release]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
