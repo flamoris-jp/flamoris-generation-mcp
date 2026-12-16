@@ -623,7 +623,8 @@ def create_server(
         optional transparent. For edit/clean pass original then mask. Video modes text, start,
         frames, references, storyboard, motion, edit, extend need duration in seconds, 16:9 or
         9:16 and 360p/720p/1080p. Set clip {id,name} for motion/edit/extend. Optional silent
-        boolean. Use 【name】 in prompt. Optional image role is 外見, 衣装, 背景, ポーズ, 構図, 画風, 小物, 開始,
+        boolean. Use 【name】 in prompt. Optional image role is 外見, 衣装, 背景,
+        ポーズ, 構図, 画風, 小物, 開始,
         途中 or 終了. list and history take kind. get and preview take draft id as id. Preview
         returns final text, output_micro_usd range and digest. Only with explicit paid approval
         submit id, preview_digest and accept_google_charge=true. Never retry uncertain
