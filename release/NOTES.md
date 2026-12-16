@@ -1,3 +1,3 @@
-# Generation MCP 2.2.1
+# Generation MCP 2.2.2
 
-Embed Controller 2.2.1 for hosted Omni video delivery and allowlisted Google error categories. Omni interactions use Google storage for URI delivery. No automatic retry or change to Nano Banana storage.
+Embed Generation Controller 2.2.2. Poll the original Omni job to resume retrieval after interruption or restart. Explicitly cancel only externally reconciled legacy waits. Local closure does not cancel remote billing. No automatic paid retry.
