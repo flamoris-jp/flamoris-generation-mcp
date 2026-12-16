@@ -30,3 +30,46 @@ async def test_studio_identity_and_private_transport(monkeypatch):
             {},
             httpx.MockTransport(lambda req: httpx.Response(200, json={"data": "raw"})),
         )
+
+
+async def test_live_export_matches_hub(settings):
+    from mcp import Client
+
+    from flamoris_generation_mcp.server import create_server
+
+    async with Client(create_server(settings)) as client:
+        tool = next(t for t in (await client.list_tools()).tools if t.name == "studio.media")
+        assert tool.input_schema == {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "enum": [
+                        "files",
+                        "save",
+                        "list",
+                        "get",
+                        "preview",
+                        "submit",
+                        "history",
+                        "result",
+                        "reuse",
+                    ],
+                    "title": "Action",
+                    "type": "string",
+                },
+                "payload": {"additionalProperties": True, "title": "Payload", "type": "object"},
+            },
+            "required": ["action", "payload"],
+            "title": "studio_mediaArguments",
+        }
+        assert tool.annotations.model_dump(by_alias=True, exclude_none=True) == {
+            "readOnlyHint": False,
+            "destructiveHint": False,
+            "idempotentHint": False,
+            "openWorldHint": True,
+        }
+        assert (
+            await client.call_tool(
+                "studio.media", {"action": "history", "payload": {"kind": "image"}}
+            )
+        ).is_error
