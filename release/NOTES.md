@@ -1,3 +1,3 @@
-# Generation MCP 2.2.2
+# Generation MCP 2.2.3
 
-Embed Generation Controller 2.2.2. Poll the original Omni job to resume retrieval after interruption or restart. Explicitly cancel only externally reconciled legacy waits. Local closure does not cancel remote billing. No automatic paid retry.
+Embed Controller 2.2.3 for 1080p Omni video defaults. Explicit lower resolutions and image defaults remain unchanged.
