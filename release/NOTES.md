@@ -1,3 +1,3 @@
-# flamoris-generation-mcp 2.2.0
+# Generation MCP 2.2.1
 
-Embed Generation Controller 2.2.0 and add signed studio.media delegation. Refresh the Hub Generation catalog. Shared drafts require a private Studio service grant.
+Embed Controller 2.2.1 for hosted Omni video delivery and allowlisted Google error categories. Omni interactions use Google storage for URI delivery. No automatic retry or change to Nano Banana storage.
