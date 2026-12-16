@@ -599,6 +599,46 @@ def create_server(
         except (ValueError, OSError, TimeoutError, ControllerError):
             raise ToolError("Media upload publication unavailable or invalid") from None
 
+    @server.tool(
+        name="studio.media",
+        annotations=ToolAnnotations(
+            read_only_hint=False,
+            destructive_hint=False,
+            idempotent_hint=False,
+            open_world_hint=True,
+        ),
+    )
+    async def studio_media(
+        action: Literal[
+            "files", "save", "list", "get", "preview", "submit", "history", "result", "reuse"
+        ],
+        payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Share Studio media by reference. Never pass bytes or Base64. files takes exactly
+        root_id, path, revision, size_bytes and sha256 from a fresh local Files stat. Use an
+        authorized folder, max 8 MiB PNG/JPEG/WebP/MP4. Verify returned hash and size. reuse
+        takes assetId. Both return a Studio input id. save takes name and draft. Draft fields
+        are kind (image or video), prompt, aspect, resolution, mode, images (ordered list of
+        {id,name,role}). Image modes normal, edit, clean, reframe, layers support 1K/2K/4K and
+        optional transparent. For edit/clean pass original then mask. Video modes text, start,
+        frames, references, storyboard, motion, edit, extend need duration in seconds, 16:9 or
+        9:16 and 360p/720p/1080p. Set clip {id,name} for motion/edit/extend. Optional silent
+        boolean. Use 【name】 in prompt. Optional image role is 外見, 衣装, 背景,
+        ポーズ, 構図, 画風, 小物, 開始,
+        途中 or 終了. list and history take kind. get and preview take draft id as id. Preview
+        returns final text, output_micro_usd range and digest. Only with explicit paid approval
+        submit id, preview_digest and accept_google_charge=true. Never retry uncertain
+        submission. result takes executionId and returns asset metadata.
+        """
+        from .media import delegate
+
+        try:
+            return await delegate(current_provenance(), action, payload)
+        except Exception:
+            raise ToolError(
+                "Studio media unavailable or rejected. Check history before any further submission."
+            ) from None
+
     return server
 
 

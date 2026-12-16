@@ -1,14 +1,14 @@
 # FLAMORIS Generation MCP
 
-Version 2.1.0 embeds Controller 2.1.0 and supports [opt-in Google image and video generation](docs/NANO_BANANA.md). Both routes are disabled until configured.
+Version 2.2.0 embeds Controller 2.2.0 and supports [opt-in Google image and video generation](docs/NANO_BANANA.md). Both routes are disabled until configured.
 
 **2.0.0 removes standalone YuE2 execution.** See [upgrade guidance](docs/UPDATER.md)
 and [retained data](docs/LEGACY_RETIREMENT.md) before updating. ComfyUI composition
-and music generation retain their schema-15 recipes and use the existing 25 tools.
+and music generation retain their schema-15 recipes and use the existing generation tools.
 
 Version 1.6.1 fixes empty native LoadVideo selectors in the fixed SeedVR2/RIFE preflight through the matched Controller. Existing tools and Studio contracts remain compatible.
 
-Version 1.6.0 embeds native ComfyUI YuE2 composition/music alongside LTX, SeedVR2, RIFE and SeedVC through the existing 25 tools. See [native YuE2](docs/YUE2_NATIVE_MUSIC.md). Operator enablement and real GPU/browser acceptance remain separate.
+Version 1.6.0 embeds native ComfyUI YuE2 composition/music alongside LTX, SeedVR2, RIFE and SeedVC through the existing generation tools. See [native YuE2](docs/YUE2_NATIVE_MUSIC.md). Operator enablement and real GPU/browser acceptance remain separate.
 
 Version 1.4.0 adds [bounded Real-ESRGAN single-image enlargement](docs/IMAGE_UPSCALE.md)
 through the pinned Controller and existing 25 operations. Operator node/weight
@@ -151,6 +151,14 @@ terms remain separate. FLAMORIS is provided as-is without guaranteed individual 
 
 Before filling the form, read [input values and post-install setup](docs/FIRST_SETUP.md) for each field's purpose, value source, generation behavior and remaining app configuration.
 
-See [repository-owned distribution](docs/UPDATER.md) for release 2.1.0, its catalog and post-install configuration. Publication and actual-host acceptance remain separately verified.
+See [repository-owned distribution](docs/UPDATER.md) for release 2.2.0, its catalog and post-install configuration. Publication and actual-host acceptance remain separately verified.
 
 Reference speech accepts a managed WAV through the existing upload/build/job tools; see [managed input limits](docs/MANAGED_INPUTS.md#reference-wav-uploads).
+
+### Studio shared media (26 tools)
+
+The optional studio.media action requires verified external provenance, a dedicated
+FLAMORIS_STUDIO_MEDIA_TOKEN and fixed HTTPS FLAMORIS_STUDIO_MEDIA_ORIGIN matching
+the private Studio endpoint. Use the paired Hub template and Studio media guide.
+Keep this credential separate from Controller, Files and public client credentials.
+Only Studio can resolve the actor, read the allowed Files folder or admit a paid job.
