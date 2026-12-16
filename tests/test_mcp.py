@@ -8,6 +8,7 @@ from mcp.client.stdio import StdioServerParameters
 from flamoris_generation_mcp.server import create_server
 
 TOOL_NAMES = {
+    "studio.media",
     "system.health",
     "capabilities.list",
     "capabilities.get",

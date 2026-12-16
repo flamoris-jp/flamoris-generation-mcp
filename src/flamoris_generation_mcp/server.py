@@ -599,6 +599,31 @@ def create_server(
         except (ValueError, OSError, TimeoutError, ControllerError):
             raise ToolError("Media upload publication unavailable or invalid") from None
 
+    @server.tool(
+        name="studio.media",
+        annotations=ToolAnnotations(
+            read_only_hint=False,
+            destructive_hint=False,
+            idempotent_hint=False,
+            open_world_hint=True,
+        ),
+    )
+    async def studio_media(
+        action: Literal[
+            "files", "save", "list", "get", "preview", "submit", "history", "result", "reuse"
+        ],
+        payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Share Studio media without bytes. files takes root_id,path,revision,size_bytes,sha256 from Files stat. save takes name and draft. list takes kind. get/preview take id. submit takes id, preview_digest and accept_google_charge=true only with explicit paid approval. history takes kind, result takes executionId, reuse takes assetId. Never retry uncertain submission."""  # noqa: E501
+        from .media import delegate
+
+        try:
+            return await delegate(current_provenance(), action, payload)
+        except Exception:
+            raise ToolError(
+                "Studio media unavailable or rejected. Check history before any further submission."
+            ) from None
+
     return server
 
 
