@@ -1,3 +1,3 @@
-# Generation MCP 2.2.4
+# Generation MCP 2.2.5
 
-Embed Controller 2.2.4. Monitor Google jobs independently of client polling. Use jobs.status with recent[:state[:provider]] for signed job discovery. No new tools, no paid resubmission.
+Pin Generation Controller 2.2.5 for internal owner-scoped local release of stopped Omni waits. Public tools unchanged. No paid submission replay.
