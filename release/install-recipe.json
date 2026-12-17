@@ -3,7 +3,7 @@
   "sql_files": [],
   "recipe": {
     "application_id": "flamoris-generation-mcp",
-    "release": "2.2.4",
+    "release": "2.2.5",
     "platform": "linux/amd64",
     "compatible_from": [
       "1.0.2",
@@ -30,7 +30,8 @@
       "2.2.0",
       "2.2.1",
       "2.2.2",
-      "2.2.3"
+      "2.2.3",
+      "2.2.4"
     ],
     "dependencies": {},
     "settings": [
@@ -77,7 +78,7 @@
     },
     "application": {
       "application_id": "flamoris-generation-mcp",
-      "release": "2.2.4",
+      "release": "2.2.5",
       "directories": [
         {
           "path": "${root}/config"
@@ -108,7 +109,7 @@
       "health_url": "http://127.0.0.1:${PORT}/healthz",
       "kind": "docker",
       "components": {
-        "flamoris-generation-controller": "2.2.4"
+        "flamoris-generation-controller": "2.2.5"
       },
       "image_archive": {
         "path": "${package}/image.tar",
