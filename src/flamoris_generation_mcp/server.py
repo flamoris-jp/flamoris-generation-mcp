@@ -297,7 +297,11 @@ def create_server(
         ),
     )
     async def job_status(job_id: str) -> dict[str, Any]:
-        """Poll execution status for a job submitted by this process."""
+        """Poll an exact job ID, or search signed jobs with recent[:state[:provider]].
+
+        Examples: recent, recent:active, recent:unknown:gemini-omni, recent:completed:gemini.
+        Returns at most 20 summaries without prompts, credentials or media.
+        """
         try:
             result = await controller.invoke(
                 "jobs.status",
@@ -337,7 +341,12 @@ def create_server(
         ),
     )
     async def cancel_job(job_id: str) -> dict[str, Any]:
-        """Cancel queued work; targeted running interruption requires configured support."""
+        """Cancel queued work; targeted running interruption requires configured support.
+
+        For an unacknowledged Omni wait, only after independent terminal verification
+        use confirmed-completed:<id>, confirmed-failed:<id> or confirmed-cancelled:<id>.
+        Never infer this from elapsed time. This closes a local wait only.
+        """
         try:
             result = await controller.invoke(
                 "jobs.cancel",

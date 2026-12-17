@@ -1,6 +1,6 @@
 # FLAMORIS Generation MCP
 
-Version 2.2.3 embeds Controller 2.2.3 and supports [opt-in Google image and video generation](docs/NANO_BANANA.md). Both routes are disabled until configured.
+Version 2.2.4 embeds Controller 2.2.4 and supports [opt-in Google image and video generation](docs/NANO_BANANA.md). Both routes are disabled until configured.
 
 **2.0.0 removes standalone YuE2 execution.** See [upgrade guidance](docs/UPDATER.md)
 and [retained data](docs/LEGACY_RETIREMENT.md) before updating. ComfyUI composition
@@ -151,7 +151,7 @@ terms remain separate. FLAMORIS is provided as-is without guaranteed individual 
 
 Before filling the form, read [input values and post-install setup](docs/FIRST_SETUP.md) for each field's purpose, value source, generation behavior and remaining app configuration.
 
-See [repository-owned distribution](docs/UPDATER.md) for release 2.2.3, its catalog and post-install configuration. Publication and actual-host acceptance remain separately verified.
+See [repository-owned distribution](docs/UPDATER.md) for release 2.2.4, its catalog and post-install configuration. Publication and actual-host acceptance remain separately verified.
 
 Reference speech accepts a managed WAV through the existing upload/build/job tools; see [managed input limits](docs/MANAGED_INPUTS.md#reference-wav-uploads).
 
@@ -162,3 +162,7 @@ FLAMORIS_STUDIO_MEDIA_TOKEN and fixed HTTPS FLAMORIS_STUDIO_MEDIA_ORIGIN matchin
 the private Studio endpoint. Use the paired Hub template and Studio media guide.
 Keep this credential separate from Controller, Files and public client credentials.
 Only Studio can resolve the actor, read the allowed Files folder or admit a paid job.
+
+### Google job monitoring
+
+Embed Controller 2.2.4. Monitor Google jobs independently of client polling. Use jobs.status with recent[:state[:provider]] for signed job discovery. No new tools, no paid resubmission. See the [recovery procedure](https://github.com/flamoris-jp/flamoris-generation-controller/blob/v2.2.4/docs/NANO_BANANA.md#monitoring-and-reconciliation) before reconciling a submission.
