@@ -187,6 +187,11 @@ def create_server(
         supply their managed input IDs to workflows.build.
         Declaration v2 also supports bounded Wan I2V/FLF2V video with managed
         start/end images and MP4/H.264 output through video.generate.
+        For opt-in LoRA training, use declaration {"profile":"lora-sheet-v1"}
+        and graph with checkpoint, crops (1-12 objects with x, y, side, caption),
+        preview text and optional steps (1-256), rank (1-4), seed. Build with
+        parameters {"sheet":"<managed input ID>"}. Submitting trains and saves
+        persistent weights. jobs.result returns a LoRA receipt and two previews.
         A declaration enables installed-node validation under operator policy.
         Registration does not prove GPU generation or output quality.
         """

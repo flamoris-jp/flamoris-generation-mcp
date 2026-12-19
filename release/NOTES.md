@@ -1,3 +1,3 @@
-# Generation MCP 2.2.5
+# Generation MCP 2.3.0
 
-Pin Generation Controller 2.2.5 for internal owner-scoped local release of stopped Omni waits. Public tools unchanged. No paid submission replay.
+Embed Generation Controller 2.3.0. Enable LoRA sheet training only after reviewing the installed node policy and persistent weight storage. Existing tool names and schemas are unchanged.

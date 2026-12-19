@@ -1,7 +1,7 @@
-# Generation MCP 2.2.5 の配布と更新
+# Generation MCP 2.3.0 の配布と更新
 
-[2.2.5の配布カタログ](https://github.com/flamoris-jp/flamoris-generation-mcp/releases/download/v2.2.5/catalog.json)には
-Linux amd64・arm64用のイメージと、組み込みのGeneration Controller 2.2.5の情報が含まれます。
+[2.3.0の配布カタログ](https://github.com/flamoris-jp/flamoris-generation-mcp/releases/download/v2.3.0/catalog.json)には
+Linux amd64・arm64用のイメージと、組み込みのGeneration Controller 2.3.0の情報が含まれます。
 Controllerを別サービスとして導入する必要はありません。
 
 Google連携は既定で無効です。利用する場合は更新前に[共有キーと利用設定](NANO_BANANA.md)を設定してください。
@@ -25,7 +25,7 @@ Google連携は既定で無効です。利用する場合は更新前に[共有�
 このリポジトリがソース・ビルド・Release・配布物・インストールカタログを管理します。Updaterは配布物を集め直さず、カタログに記載したこのリポジトリのReleaseから、選択したアプリとCPU向けのファイルだけを取得します。
 
 公開成功後のカタログURL：
-`https://github.com/flamoris-jp/flamoris-generation-mcp/releases/download/v2.2.5/catalog.json`
+`https://github.com/flamoris-jp/flamoris-generation-mcp/releases/download/v2.3.0/catalog.json`
 
 `.github/workflows/publish-updater-release.yml` はこのアプリだけをamd64/arm64でビルドし、固定image IDまたは完全なoffline wheelhouse、ファイルのSHA-256、設定と起動方法をカタログへ記録します。`release/install-recipe.json` がアプリ所有のインストール定義です。公開前にUpdater自身の型と実際のprofile展開処理で検証します。検証用のUpdater依存はCIツール環境だけに入れ、アプリのランタイムへは追加しません。
 
