@@ -117,6 +117,45 @@ def create_server(
         except (OSError, TimeoutError, ControllerError):
             raise ToolError("Generation operation unavailable") from None
 
+    async def trained(operation, arguments):
+        try:
+            return await controller.invoke(
+                operation, arguments, context=CallerContext.external(current_provenance())
+            )
+        except ControllerError as exc:
+            raise ToolError(exc.code) from None
+        except (ValueError, OSError, TimeoutError, ProviderError):
+            raise ToolError("Invalid or unavailable LoRA operation") from None
+
+    @server.tool(
+        name="loras.list",
+        annotations=ToolAnnotations(
+            read_only_hint=True, destructive_hint=False, open_world_hint=False
+        ),
+    )
+    async def list_trained_loras(after: str | None = None) -> dict[str, Any]:
+        """List authorized training receipts. Continue with next_cursor until null."""
+        return await trained("loras.list", {"after": after})
+
+    @server.tool(
+        name="loras.register",
+        annotations=ToolAnnotations(
+            read_only_hint=False,
+            destructive_hint=False,
+            idempotent_hint=True,
+            open_world_hint=False,
+        ),
+    )
+    async def register_trained_lora(
+        job_id: Annotated[str, Field(pattern=r"^[a-f0-9]{32}$", max_length=32)],
+        model_name: Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,95}\.safetensors$")],
+        sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$", max_length=64)],
+    ) -> dict[str, Any]:
+        """Publish an approved receipt to the shared LoRA catalog. Check ready before use."""
+        return await trained(
+            "loras.register", {"job_id": job_id, "model_name": model_name, "sha256": sha256}
+        )
+
     @server.tool(
         name="models.list",
         annotations=ToolAnnotations(
