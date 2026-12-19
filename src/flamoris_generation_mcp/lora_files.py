@@ -3,6 +3,9 @@
 import re
 from uuid import uuid4
 
+from flamoris_generation_controller.inputs import MAX_JOB_BYTES, MAX_UPLOAD_BYTES
+from flamoris_generation_controller.lora_training import MAX_SOURCES, source_role
+
 MIME = {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp"}
 CHUNK = 256 * 1024
 
@@ -13,8 +16,8 @@ async def prepare_lora_files(files, generation, sources):
     Supply pinned Files stat records in crop source order. No job submission,
     credentials, local filesystem access, URL handling or binary logging here.
     """
-    if not isinstance(sources, list) or not 1 <= len(sources) <= 4:
-        raise ValueError("Select one to four Files images")
+    if not isinstance(sources, list) or not 1 <= len(sources) <= MAX_SOURCES:
+        raise ValueError("Select 1 to 32 Files images")
     plan = []
     for source in sources:
         path = source["path"]
@@ -25,15 +28,19 @@ async def prepare_lora_files(files, generation, sources):
         if (
             not mime
             or type(size) is not int
-            or not 0 < size <= 8 * 1024**2
+            or not 0 < size <= MAX_UPLOAD_BYTES
             or not isinstance(revision, str)
             or not revision
+            or not isinstance(digest, str)
             or not re.fullmatch("sha256:[0-9a-f]{64}", digest)
         ):
-            raise ValueError("Invalid Files image metadata")
+            raise ValueError("Invalid Files image metadata (PNG, JPEG or WebP, at most 8 MiB each)")
         plan.append(
             (dict(root_id=source["root_id"], path=path, revision=revision), size, digest[7:], mime)
         )
+
+    if sum(item[1] for item in plan) > MAX_JOB_BYTES:
+        raise ValueError("LoRA inputs exceed 128 MiB in total")
 
     parameters = {}
     for number, (ref, size, digest, mime) in enumerate(plan, 1):
@@ -75,5 +82,5 @@ async def prepare_lora_files(files, generation, sources):
             or image["mime_type"] != mime
         ):
             raise ValueError("Managed image identity mismatch")
-        parameters["sheet" if number == 1 else f"sheet{number}"] = key
+        parameters[source_role(number)] = key
     return parameters

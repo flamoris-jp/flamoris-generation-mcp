@@ -1,3 +1,7 @@
-# Generation MCP 2.5.0
+# Generation MCP 2.6.0
 
-Adds loras.list and loras.register through Controller 2.5.0. Update the paired 28-tool Hub catalog and review operator grants and mounts before use.
+LoRA training supports up to 32 source images and 32 captioned crops in total,
+256 or 512 px training and up to 480 steps. Existing definitions, defaults,
+rank 1–4 and paired previews are preserved. Receipts report the effective
+training settings. Check device capacity in stages before long runs.
+Refresh the Generation Hub catalog for the updated tool descriptions.
