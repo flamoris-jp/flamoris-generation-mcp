@@ -1,8 +1,10 @@
-# Generation MCP 2.4.0 の配布と更新
+# Generation MCP 2.5.0 の配布と更新
 
-[2.4.0の配布カタログ](https://github.com/flamoris-jp/flamoris-generation-mcp/releases/download/v2.4.0/catalog.json)には
-Linux amd64・arm64用のイメージと、組み込みのGeneration Controller 2.4.0の情報が含まれます。
+[2.5.0の配布カタログ](https://github.com/flamoris-jp/flamoris-generation-mcp/releases/download/v2.5.0/catalog.json)には
+Linux amd64・arm64用のイメージと、組み込みのGeneration Controller 2.5.0の情報が含まれます。
 Controllerを別サービスとして導入する必要はありません。
+LoRA登録は初期状態では無効です。標準のモデルマウントは読み取り専用のまま維持します。利用時は[登録手順](LORA_TRAINING.md#opt-in-registration-250)に従い、運用側で署名設定、利用許可、学習出力の読み取り専用マウント、LoRA専用の書き込みマウントを設定してください。更新後もこの設定が維持されているか確認してください。
+
 
 Google連携は既定で無効です。利用する場合は更新前に[共有キーと利用設定](NANO_BANANA.md)を設定してください。
 
@@ -25,7 +27,7 @@ Google連携は既定で無効です。利用する場合は更新前に[共有�
 このリポジトリがソース・ビルド・Release・配布物・インストールカタログを管理します。Updaterは配布物を集め直さず、カタログに記載したこのリポジトリのReleaseから、選択したアプリとCPU向けのファイルだけを取得します。
 
 公開成功後のカタログURL：
-`https://github.com/flamoris-jp/flamoris-generation-mcp/releases/download/v2.4.0/catalog.json`
+`https://github.com/flamoris-jp/flamoris-generation-mcp/releases/download/v2.5.0/catalog.json`
 
 `.github/workflows/publish-updater-release.yml` はこのアプリだけをamd64/arm64でビルドし、固定image IDまたは完全なoffline wheelhouse、ファイルのSHA-256、設定と起動方法をカタログへ記録します。`release/install-recipe.json` がアプリ所有のインストール定義です。公開前にUpdater自身の型と実際のprofile展開処理で検証します。検証用のUpdater依存はCIツール環境だけに入れ、アプリのランタイムへは追加しません。
 

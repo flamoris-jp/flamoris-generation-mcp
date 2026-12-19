@@ -1,5 +1,7 @@
 # FLAMORIS Generation MCP
 
+Version 2.5.0 adds [operator-authorized LoRA listing and registration](docs/LORA_TRAINING.md#opt-in-registration-250). Disabled by default.
+
 Version 2.4.0 supports [LoRA training from multiple Files images](docs/LORA_TRAINING.md) with an optional client helper.
 
 Version 2.3.0 embeds Controller 2.3.0 for [optional LoRA sheet training](docs/LORA_TRAINING.md).
@@ -53,7 +55,7 @@ Controller #6 adds a separate bounded checkpoint profile through `comfy.register
 and `comfy.get`: immutable txt2img/img2img API-format graphs, managed initial
 images and schema 7 recipes. The subsequent [production reference profiles](docs/COMFY_REGISTRATION.md) add reviewed IPAdapter appearance/style, prepared-map ControlNet and multiple image roles using schema 8. This is static validation, with live readiness
 unverified. Retired schema 2/3, v3 and unreviewed custom-node graphs remain unavailable.
-The external catalog now has 25 tools. See [reference registration](docs/COMFY_REGISTRATION.md).
+The external catalog now has 28 tools. See [reference registration](docs/COMFY_REGISTRATION.md).
 
 | Tool family | Current responsibility |
 | --- | --- |
@@ -159,7 +161,7 @@ See [repository-owned distribution](docs/UPDATER.md) for release 2.4.0, its cata
 
 Reference speech accepts a managed WAV through the existing upload/build/job tools; see [managed input limits](docs/MANAGED_INPUTS.md#reference-wav-uploads).
 
-### Studio shared media (26 tools)
+### Studio shared media
 
 The optional studio.media action requires verified external provenance, a dedicated
 FLAMORIS_STUDIO_MEDIA_TOKEN and fixed HTTPS FLAMORIS_STUDIO_MEDIA_ORIGIN matching
