@@ -227,10 +227,11 @@ def create_server(
         Declaration v2 also supports bounded Wan I2V/FLF2V video with managed
         start/end images and MP4/H.264 output through video.generate.
         For opt-in LoRA training, use declaration {"profile":"lora-sheet-v1"}
-        and graph with checkpoint, crops (1-12 objects with x, y, side,
-        caption and optional source 1-4, default 1),
-        preview text and optional steps (1-256), rank (1-4), seed. Build with
-        parameters sheet, sheet2, sheet3, sheet4 for the consecutive sources used.
+        and graph with checkpoint, crops (1-32 total with x, y, side,
+        caption and optional source 1-32, default 1), preview text and optional
+        resolution (256 or 512, default 256), steps (1-480, default 96),
+        rank (1-4, default 2), seed (default 42). Build with sheet, sheet2
+        through sheet32 for consecutive sources (8 MiB each, 128 MiB total).
         Each takes one managed input ID. Submitting trains and saves
         persistent weights. jobs.result returns a LoRA receipt and two previews.
         A declaration enables installed-node validation under operator policy.
@@ -277,7 +278,11 @@ def create_server(
         definition_digest: str | None = None,
         require_ready: bool = False,
     ) -> dict[str, Any]:
-        """Build a known template with validated parameters; returns a workflow_id."""
+        """Build a known template with validated parameters and return a workflow_id.
+
+        For lora-sheet-v1, bind each registered source to one managed input ID
+        in parameters (sheet for source 1, then sheet2 through sheet32 as needed).
+        """
         try:
             result = await controller.invoke(
                 "workflows.build",

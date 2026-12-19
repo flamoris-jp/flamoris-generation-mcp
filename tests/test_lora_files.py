@@ -14,10 +14,11 @@ def checksum(raw):
     return "sha256:" + hashlib.sha256(raw).hexdigest()
 
 
-async def test_revision_pinned_files_to_managed_inputs(settings):
+@pytest.mark.parametrize("count", [4, 32])
+async def test_revision_pinned_files_to_managed_inputs(settings, count):
     data = {}
     sources = []
-    for i in range(4):
+    for i in range(count):
         stream = io.BytesIO()
         Image.new("RGB", (320 + i, 320), "blue").save(stream, format="PNG", compress_level=0)
         path = f"pose{i}.png"
@@ -58,8 +59,8 @@ async def test_revision_pinned_files_to_managed_inputs(settings):
             return reply.structured_content
 
         result = await prepare_lora_files(files, generation, sources)
-        assert list(result) == ["sheet", "sheet2", "sheet3", "sheet4"]
-        assert len(set(result.values())) == 4
+        assert list(result) == ["sheet", *[f"sheet{i}" for i in range(2, count + 1)]]
+        assert len(set(result.values())) == count
         assert [call["revision"] for call in calls] == [
             s["revision"] for s in sources for _ in range(2)
         ]
@@ -82,5 +83,10 @@ async def test_changed_revision_stops_before_writing():
     )
     with pytest.raises(ValueError, match="revision"):
         await prepare_lora_files(files, generation, [source])
-    with pytest.raises(ValueError, match="four"):
-        await prepare_lora_files(files, generation, [source] * 5)
+    with pytest.raises(ValueError, match="32"):
+        await prepare_lora_files(files, generation, [source] * 33)
+
+    with pytest.raises(ValueError, match="128 MiB"):
+        await prepare_lora_files(files, generation, [dict(source, size_bytes=8 * 1024**2)] * 17)
+    with pytest.raises(ValueError, match="8 MiB"):
+        await prepare_lora_files(files, generation, [dict(source, size_bytes=8 * 1024**2 + 1)])
