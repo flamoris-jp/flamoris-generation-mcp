@@ -188,9 +188,11 @@ def create_server(
         Declaration v2 also supports bounded Wan I2V/FLF2V video with managed
         start/end images and MP4/H.264 output through video.generate.
         For opt-in LoRA training, use declaration {"profile":"lora-sheet-v1"}
-        and graph with checkpoint, crops (1-12 objects with x, y, side, caption),
+        and graph with checkpoint, crops (1-12 objects with x, y, side,
+        caption and optional source 1-4, default 1),
         preview text and optional steps (1-256), rank (1-4), seed. Build with
-        parameters {"sheet":"<managed input ID>"}. Submitting trains and saves
+        parameters sheet, sheet2, sheet3, sheet4 for the consecutive sources used.
+        Each takes one managed input ID. Submitting trains and saves
         persistent weights. jobs.result returns a LoRA receipt and two previews.
         A declaration enables installed-node validation under operator policy.
         Registration does not prove GPU generation or output quality.

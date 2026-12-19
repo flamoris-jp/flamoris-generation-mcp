@@ -24,7 +24,12 @@ installation, activation or promotion is performed.
 
 ## Example with synthetic parameters
 
-Upload one managed PNG, JPEG or WebP using inputs.upload.begin/write/finish.
+Upload 1–4 managed PNG, JPEG or WebP images (up to 8 MiB each) using
+inputs.upload.begin/write/finish. Each crop has a one-based source number.
+Omitting source selects 1. Use consecutive numbers with at least one crop per
+image. Bind 1 to sheet, 2 to sheet2, 3 to sheet3 and 4 to sheet4. Each source
+is decoded and checked against its own crop coordinates before submitting.
+Previously registered single-sheet definitions still work without changes.
 Call comfy.register with this example after substituting an installed checkpoint.
 Definitions include captions and are shared. Do not put secrets in them.
 
@@ -35,8 +40,8 @@ Definitions include captions and are shared. Do not put secrets in them.
   "graph": {
     "checkpoint":"example.safetensors",
     "crops":[
-      {"x":0,"y":0,"side":256,"caption":"sample_id, portrait, neutral"},
-      {"x":256,"y":0,"side":256,"caption":"sample_id, portrait, smiling"}
+      {"source":1,"x":0,"y":0,"side":256,"caption":"sample_id, portrait, neutral"},
+      {"source":2,"x":16,"y":0,"side":256,"caption":"sample_id, portrait, smiling"}
     ],
     "preview":"sample_id, portrait, looking away",
     "seed":42, "rank":2, "steps":96
@@ -44,14 +49,14 @@ Definitions include captions and are shared. Do not put secrets in them.
 }
 ```
 
-Supply 1–12 square crops in source pixels, each side 32–2048, inside the image.
+Supply a total of 1–12 square crops in source pixels, each side 32–2048, inside the image.
 Use plain captions and preview text up to 512 characters without slash, backslash,
 colon or leading dollar. The example shows defaults for seed (unsigned 32-bit),
 rank (1–4) and steps (1–256). Training uses 256 px, AdamW, learning rate 0.0001,
 batch 1, checkpointing and offloading. Each run starts from the checkpoint.
 
 Call workflows.build with template set to the returned id and parameters
-`{"sheet":"<managed input ID>"}`. Check the graph, then call jobs.submit once with
+`{"sheet":"<first managed input ID>","sheet2":"<second managed input ID>"}`. Check the graph, then call jobs.submit once with
 workflow_id. Poll jobs.status with job_id. Use jobs.cancel only for that job.
 An uncertain submission must be reconciled, never automatically resubmitted.
 
@@ -63,3 +68,33 @@ Receipt verification streams at most 256 MiB, checks BF16 layout and paired rank
 and does not load tensors or measure training quality. A missing or incompatible
 weight file can fail result retrieval after execution. Inspect the existing output
 and retry retrieval only. Preview assets remain accessible through assets.list/get.
+
+## Selecting multiple images from Files
+
+Use the client-side helper in [lora_files.py](../src/flamoris_generation_mcp/lora_files.py).
+This is a composition of existing tools. It does not add a server-side filesystem
+mount, a Studio file picker or a new Hub endpoint. The authorized MCP client
+relays bounded chunks in memory. Keep chunk payloads out of chat and logs.
+Use only images within the per-input cap and allowed transfer policy.
+
+Provide two async callbacks accepting (operation, arguments) which route through
+the authenticated Files and Generation sessions and return structured dictionaries.
+When using a Hub, map each operation to its configured upstream tool name.
+Choose one Files upstream for the batch. Pass full Files stat results (including
+revision, root_id, path, sha256 and size_bytes) in the same order as crop sources.
+
+```python
+from flamoris_generation_mcp.lora_files import prepare_lora_files
+
+# Inside an async MCP client with two authorized callbacks and a registered template
+sources = [await files("files.stat", item) for item in selected_images]
+params = await prepare_lora_files(files, generation, sources)
+workflow = await generation("workflows.build", {
+    "template": registered["id"], "parameters": params
+})
+```
+
+Check workflow.images and the crop routing before submitting once. The helper
+only stages managed inputs. A changed revision, wrong hash or failed upload stops
+preparation. No training starts on that path. Existing managed inputs expire under
+the normal retention policy. The LoRA weights themselves stay on the provider.

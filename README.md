@@ -1,5 +1,7 @@
 # FLAMORIS Generation MCP
 
+Version 2.4.0 supports [LoRA training from multiple Files images](docs/LORA_TRAINING.md) with an optional client helper.
+
 Version 2.3.0 embeds Controller 2.3.0 for [optional LoRA sheet training](docs/LORA_TRAINING.md).
 
 Version 2.2.5 embeds Controller 2.2.5 and supports [opt-in Google image and video generation](docs/NANO_BANANA.md). Both routes are disabled until configured.
@@ -153,7 +155,7 @@ terms remain separate. FLAMORIS is provided as-is without guaranteed individual 
 
 Before filling the form, read [input values and post-install setup](docs/FIRST_SETUP.md) for each field's purpose, value source, generation behavior and remaining app configuration.
 
-See [repository-owned distribution](docs/UPDATER.md) for release 2.3.0, its catalog and post-install configuration. Publication and actual-host acceptance remain separately verified.
+See [repository-owned distribution](docs/UPDATER.md) for release 2.4.0, its catalog and post-install configuration. Publication and actual-host acceptance remain separately verified.
 
 Reference speech accepts a managed WAV through the existing upload/build/job tools; see [managed input limits](docs/MANAGED_INPUTS.md#reference-wav-uploads).
 
