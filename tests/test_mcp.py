@@ -13,6 +13,8 @@ TOOL_NAMES = {
     "capabilities.list",
     "capabilities.get",
     "models.list",
+    "loras.list",
+    "loras.register",
     "models.get",
     "workflows.list",
     "comfy.register",
@@ -42,6 +44,11 @@ async def test_mcp_protocol_validation_and_generation(settings, fake):
     async with Client(server) as client:
         tools = await client.list_tools()
         assert {tool.name for tool in tools.tools} == TOOL_NAMES
+        assert (await client.call_tool("loras.list")).is_error
+        receipt = {"job_id": "a" * 32, "model_name": "example.safetensors", "sha256": "b" * 64}
+        assert (await client.call_tool("loras.register", receipt)).is_error
+        receipt["model_name"] = "../bad.safetensors"
+        assert (await client.call_tool("loras.register", receipt)).is_error
         health = (await client.call_tool("system.health")).structured_content
         assert health["healthy"] and health["providers"][0]["id"] == "comfyui"
         assert health["deployment"] == {
