@@ -89,9 +89,7 @@ from flamoris_generation_mcp.lora_files import prepare_lora_files
 # Inside an async MCP client with two authorized callbacks and a registered template
 sources = [await files("files.stat", item) for item in selected_images]
 params = await prepare_lora_files(files, generation, sources)
-workflow = await generation("workflows.build", {
-    "template": registered["id"], "parameters": params
-})
+workflow = await generation("workflows.build", {"template": registered["id"], "parameters": params})
 ```
 
 Check workflow.images and the crop routing before submitting once. The helper
