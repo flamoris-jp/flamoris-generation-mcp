@@ -1,3 +1,3 @@
-# Generation MCP 2.3.0
+# Generation MCP 2.4.0
 
-Embed Generation Controller 2.3.0. Enable LoRA sheet training only after reviewing the installed node policy and persistent weight storage. Existing tool names and schemas are unchanged.
+Train from up to four managed images using a shared total of twelve captioned crops. Include a client helper for revision-pinned Files imports. Existing single-sheet jobs remain supported.
