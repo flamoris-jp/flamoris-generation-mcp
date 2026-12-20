@@ -23,6 +23,7 @@ from starlette.responses import JSONResponse
 
 from . import __version__
 from .config import ModelKind, Settings
+from .files_import import Source, import_files
 from .provenance import ProvenanceIngress, current_provenance
 
 
@@ -571,6 +572,30 @@ def create_server(
             raise ToolError(str(exc)) from None
         except (OSError, TimeoutError, ControllerError):
             raise ToolError("Generation operation unavailable") from None
+
+    @server.tool(
+        name="inputs.import_files",
+        annotations=ToolAnnotations(
+            read_only_hint=False, destructive_hint=False, idempotent_hint=True, open_world_hint=True
+        ),
+    )
+    async def import_file_inputs(
+        batch_id: Annotated[str, Field(pattern=r"^[a-f0-9]{32}$", max_length=32)],
+        sources: Annotated[
+            list[dict[str, Any]],
+            Field(
+                min_length=1, max_length=32, json_schema_extra={"items": Source.model_json_schema()}
+            ),
+        ],
+    ) -> dict[str, Any]:
+        """Import 1–32 pinned Files images in order. Reuse the private batch ID to resume.
+
+        Only use parameters for workflows.build when complete is true.
+        """
+        try:
+            return await import_files(controller, current_provenance(), batch_id, sources)
+        except (ValueError, TypeError, KeyError, OSError, RecursionError, httpx.HTTPError):
+            raise ToolError("Files import unavailable or outside allowed scope") from None
 
     @server.tool(
         name="inputs.upload.begin",

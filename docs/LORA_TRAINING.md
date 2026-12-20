@@ -204,3 +204,64 @@ and Controller may write it. Do not grant model directory write access to client
    Compare with text-to-image using identical checkpoint, prompts, seed, size,
    sampler, scheduler, steps, CFG and denoise. Submit each once and verify the
    resulting images separately. Registration does not prove inference success.
+
+## Direct Files import (2.7.0)
+
+Use `inputs.import_files` on the external Generation MCP with the matching
+29-tool Hub catalog. The existing upload tools and client helper remain available.
+No Studio account or API token confers permission. Imported inputs use the existing
+external managed-input namespace. As with uploads, restrict the service to trusted
+clients allowed to share those images and keep input IDs private.
+
+### Operator setup
+
+Enable signed Hub provenance first (see [external provenance](EXTERNAL_PROVENANCE.md)).
+Keep the following environment settings in deployment-owned configuration outside
+the distribution. Verify that upgrades retain them. Without all three and a
+matching verified actor the operation fails before any request to Files.
+
+* `FLAMORIS_FILES_ORIGIN` is a fixed private HTTPS origin with an optional port.
+  Allow connections only to the approved Files binary service. Use trusted TLS.
+* `FLAMORIS_FILES_TOKEN` is a dedicated Files service credential (32–512 printable
+  non-space ASCII characters). Keep it separate from Studio, Hub and Controller
+  credentials. Do not put it in tool arguments or the Hub catalog.
+* `FLAMORIS_FILES_GRANTS` is a JSON array. A synthetic example follows.
+  Each grant permits one folder and descendants for one verified issuer and subject.
+  Prefixes are relative and have no leading or trailing slash. Grant only folders
+  whose images may enter the shared managed-input store.
+
+```json
+[{"issuer":"test","subject":"client-a","root_id":"assets","prefix":"training/example"}]
+```
+
+### Request and recovery
+
+Record a new private random UUID (32 lowercase hex digits) as `batch_id` and
+the ordered `sources` before calling. Send only the five fields below from each
+Files stat. The following synthetic values illustrate the format.
+
+```json
+{
+  "batch_id":"1234567890abcdef1234567890abcdef",
+  "sources":[{
+    "root_id":"assets","path":"training/example/face.png","size_bytes":32768,
+    "revision":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "sha256":"sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  }]
+}
+```
+
+Use 1–32 PNG, JPEG or WebP images, at most 8 MiB each and 128 MiB combined.
+Generation validates the full manifest before network access. It requests a
+revision-bound download lease, verifies a single bounded range and SHA-256,
+then uses the shared Controller to validate and publish the image. Neither
+image bytes nor transfer credentials are part of the tool response.
+
+Only on `complete=true` pass `parameters` (sheet, sheet2, …) to workflows.build.
+On an interrupted transfer, `complete=false` reports the first one-based
+`failed_source` and confirmed prefix. No training is submitted. After checking
+the cause, explicitly repeat the same batch and manifest, including after a lost
+reply. Finished inputs are reused under the same grant, origin and service key.
+An unfinished image may be downloaded again. Controller offsets resume the
+upload. A call has a 45-second processing budget. Use a fresh batch ID for
+expired inputs or changed sources. No automatic fallback or source deletion.

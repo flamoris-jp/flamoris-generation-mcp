@@ -1,7 +1,7 @@
-# Generation MCP 2.6.0
+# Generation MCP 2.7.0
 
-LoRA training supports up to 32 source images and 32 captioned crops in total,
-256 or 512 px training and up to 480 steps. Existing definitions, defaults,
-rank 1–4 and paired previews are preserved. Receipts report the effective
-training settings. Check device capacity in stages before long runs.
-Refresh the Generation Hub catalog for the updated tool descriptions.
+Import up to 32 revision-pinned Files images over private HTTPS using
+inputs.import_files. Resume with the same private batch ID and ordered manifest.
+Disabled by default. Configure separate signed grants and the Files connection
+as described in docs/LORA_TRAINING.md. Refresh the matching 29-tool Hub catalog.
+Controller remains at 2.6.0. Existing uploads and LoRA training limits are unchanged.

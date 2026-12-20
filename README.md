@@ -1,5 +1,7 @@
 # FLAMORIS Generation MCP
 
+Version 2.7.0 adds [opt-in direct Files import](docs/LORA_TRAINING.md#direct-files-import-270) for up to 32 pinned images using the existing Controller 2.6.0. Refresh the paired Hub catalog.
+
 Version 2.6.0 expands [LoRA training](docs/LORA_TRAINING.md) to 32 sources, 32 crops total, 256 or 512 px and up to 480 steps. Existing defaults are unchanged.
 
 Version 2.5.0 adds [operator-authorized LoRA listing and registration](docs/LORA_TRAINING.md#opt-in-registration-250). Disabled by default.
@@ -57,7 +59,7 @@ Controller #6 adds a separate bounded checkpoint profile through `comfy.register
 and `comfy.get`: immutable txt2img/img2img API-format graphs, managed initial
 images and schema 7 recipes. The subsequent [production reference profiles](docs/COMFY_REGISTRATION.md) add reviewed IPAdapter appearance/style, prepared-map ControlNet and multiple image roles using schema 8. This is static validation, with live readiness
 unverified. Retired schema 2/3, v3 and unreviewed custom-node graphs remain unavailable.
-The external catalog now has 28 tools. See [reference registration](docs/COMFY_REGISTRATION.md).
+The external catalog now has 29 tools. See [reference registration](docs/COMFY_REGISTRATION.md).
 
 | Tool family | Current responsibility |
 | --- | --- |
@@ -169,7 +171,7 @@ The optional studio.media action requires verified external provenance, a dedica
 FLAMORIS_STUDIO_MEDIA_TOKEN and fixed HTTPS FLAMORIS_STUDIO_MEDIA_ORIGIN matching
 the private Studio endpoint. Use the paired Hub template and Studio media guide.
 Keep this credential separate from Controller, Files and public client credentials.
-Only Studio can resolve the actor, read the allowed Files folder or admit a paid job.
+Studio alone authorizes its own media requests and paid jobs. Direct image import uses a separate Files grant and credential.
 
 ### Google job monitoring
 
