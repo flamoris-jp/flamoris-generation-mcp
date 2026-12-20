@@ -7,7 +7,8 @@ from flamoris_generation_controller.inputs import MAX_JOB_BYTES, MAX_UPLOAD_BYTE
 from flamoris_generation_controller.lora_training import MAX_SOURCES, source_role
 
 MIME = {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp"}
-CHUNK = 256 * 1024
+# Leave room for Base64 expansion and the signed Hub envelope (256 KiB total).
+CHUNK = 180 * 1024
 
 
 async def prepare_lora_files(files, generation, sources):

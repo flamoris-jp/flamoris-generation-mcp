@@ -133,7 +133,8 @@ build descriptions. No new tool, permission or Hub executable is required.
 Use the client-side helper in [lora_files.py](../src/flamoris_generation_mcp/lora_files.py).
 This is a composition of existing tools. It does not add a server-side filesystem
 mount, a Studio file picker or a new Hub endpoint. The authorized MCP client
-relays bounded chunks in memory. Keep chunk payloads out of chat and logs.
+relays up to 180 KiB per chunk in memory to fit the 256 KiB signed request
+budget after Base64 expansion. Keep chunk payloads out of chat and logs.
 Use only images within the per-input cap and allowed transfer policy.
 
 Provide two async callbacks accepting (operation, arguments) which route through
