@@ -1,6 +1,7 @@
 import base64
 import hashlib
 import io
+import json
 
 import pytest
 from mcp import Client
@@ -54,6 +55,9 @@ async def test_revision_pinned_files_to_managed_inputs(settings, count):
     async with Client(create_server(settings)) as client:
 
         async def generation(op, args):
+            if op == "inputs.upload.write":
+                # Reserve room for tool name and signed provenance fields.
+                assert len(json.dumps(args).encode()) + 4096 <= 256 * 1024
             reply = await client.call_tool(op, args)
             assert not reply.is_error
             return reply.structured_content
