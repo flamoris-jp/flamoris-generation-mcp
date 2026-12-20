@@ -21,13 +21,14 @@ from PIL import Image
 
 async def check_tools(client):
     tools = await client.list_tools()
-    assert len(tools.tools) == 28
+    assert len(tools.tools) == 29
     assert {
         "capabilities.list",
         "jobs.submit",
         "assets.get",
         "assets.delete",
         "assets.prepare",
+        "inputs.import_files",
         "inputs.create",
         "inputs.get",
         "inputs.delete",
