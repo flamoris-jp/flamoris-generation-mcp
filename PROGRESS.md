@@ -1,3 +1,7 @@
+# Direct Files import, 2.7.0
+
+[Generation MCP #120](https://github.com/flamoris-jp/flamoris-generation-mcp/issues/120) adds an external input adapter. See [operator setup](docs/LORA_TRAINING.md#direct-files-import-270). Deployment acceptance is separate.
+
 # LoRA training limits, 2.6.0
 
 [Generation MCP #117](https://github.com/flamoris-jp/flamoris-generation-mcp/issues/117)

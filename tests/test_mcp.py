@@ -33,6 +33,7 @@ TOOL_NAMES = {
     "inputs.create",
     "inputs.get",
     "inputs.delete",
+    "inputs.import_files",
     "inputs.upload.begin",
     "inputs.upload.write",
     "inputs.upload.finish",
@@ -44,6 +45,20 @@ async def test_mcp_protocol_validation_and_generation(settings, fake):
     async with Client(server) as client:
         tools = await client.list_tools()
         assert {tool.name for tool in tools.tools} == TOOL_NAMES
+        batch = next(t for t in tools.tools if t.name == "inputs.import_files")
+        assert batch.input_schema["title"] == "import_file_inputsArguments"
+        manifest = batch.input_schema["properties"]["sources"]
+        assert manifest["minItems"] == 1 and manifest["maxItems"] == 32
+        assert manifest["items"]["additionalProperties"] is False
+        source = dict(
+            root_id="assets",
+            path="example/input.png",
+            size_bytes=12,
+            revision="sha256:" + "a" * 64,
+            sha256="sha256:" + "b" * 64,
+        )
+        args = dict(batch_id="a" * 32, sources=[source])
+        assert (await client.call_tool("inputs.import_files", args)).is_error
         assert (await client.call_tool("loras.list")).is_error
         receipt = {"job_id": "a" * 32, "model_name": "example.safetensors", "sha256": "b" * 64}
         assert (await client.call_tool("loras.register", receipt)).is_error

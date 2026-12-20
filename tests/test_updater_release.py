@@ -76,6 +76,7 @@ def test_both_platforms_use_own_repository_payloads_and_exact_checksums(candidat
             "2.3.0",
             "2.4.0",
             "2.5.0",
+            "2.6.0",
         ]
         assert recipe["application"]["components"] == {"flamoris-generation-controller": "2.6.0"}
         prefix = (
@@ -134,7 +135,7 @@ def test_runtime_build_pins_and_image_labels_match_the_catalog():
     components = json.loads(re.search(r"LABEL net.flamoris.components='([^']+)'", dockerfile)[1])
     assert components == recipe["application"]["components"]
     assert recipe["release"] == recipe["application"]["release"] == project["version"]
-    assert components["flamoris-generation-controller"] == project["version"]
+    assert components["flamoris-generation-controller"] == "2.6.0"
     controller = next(
         d for d in project["dependencies"] if d.startswith("flamoris-generation-controller[")
     )

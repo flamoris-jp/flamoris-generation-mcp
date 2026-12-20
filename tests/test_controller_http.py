@@ -112,5 +112,5 @@ async def test_completed_discovery_is_internal_and_not_an_external_mcp_tool(
             assert response.json() == {"jobs": [], "next_cursor": 0, "has_more": False}
         async with Client(base_url + settings.mcp_path) as external:
             tools = await external.list_tools()
-            assert len(tools.tools) == 28
+            assert len(tools.tools) == 29
             assert "jobs.external.list" not in {tool.name for tool in tools.tools}
