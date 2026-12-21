@@ -1,5 +1,7 @@
 # FLAMORIS Generation MCP
 
+Version 2.9.0 adds [LoRA continuation](docs/LORA_TRAINING.md#continuing-from-registered-weights) from a verified parent with separate additional and cumulative steps. Fresh training remains the default.
+
 Version 2.8.0 adds 768 and 1024 px [LoRA training](docs/LORA_TRAINING.md#training-resolution). The default stays 256 px. Both previews stay 512 px.
 
 Version 2.7.0 adds [opt-in direct Files import](docs/LORA_TRAINING.md#direct-files-import-270) for up to 32 pinned images using the existing Controller 2.6.0. Refresh the paired Hub catalog.

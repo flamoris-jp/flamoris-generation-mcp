@@ -27,6 +27,18 @@ from .files_import import Source, import_files
 from .provenance import ProvenanceIngress, current_provenance
 
 
+def _training_error(exc: ControllerError) -> ToolError:
+    if exc.code in {
+        "lora_forbidden",
+        "lora_not_available",
+        "lora_parent_mismatch",
+        "lora_permission_denied",
+        "lora_verification_failed",
+    }:
+        return ToolError(exc.code)
+    return ToolError("Generation operation unavailable")
+
+
 def create_server(
     settings: Settings | None = None, *, transport: httpx.AsyncBaseTransport | None = None
 ) -> MCPServer:
@@ -135,7 +147,11 @@ def create_server(
         ),
     )
     async def list_trained_loras(after: str | None = None) -> dict[str, Any]:
-        """List authorized training receipts. Continue with next_cursor until null."""
+        """List authorized training receipts. Continue with next_cursor until null.
+
+        For further training publish the suggested continuation_name separately
+        with loras.register. The regular model_name and registered flag are independent.
+        """
         return await trained("loras.list", {"after": after})
 
     @server.tool(
@@ -152,7 +168,11 @@ def create_server(
         model_name: Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,95}\.safetensors$")],
         sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$", max_length=64)],
     ) -> dict[str, Any]:
-        """Publish an approved receipt to the shared LoRA catalog. Check ready before use."""
+        """Publish an approved receipt to the shared LoRA catalog. Check ready before use.
+
+        For continuation, use the exact continuation_name from loras.list as model_name.
+        This publishes a separate shared copy and checks the training selector.
+        """
         return await trained(
             "loras.register", {"job_id": job_id, "model_name": model_name, "sha256": sha256}
         )
@@ -238,6 +258,11 @@ def create_server(
         Use parameters from inputs.import_files only when complete is true.
         Each takes one managed input ID. Submitting trains and saves
         persistent weights. jobs.result returns a LoRA receipt and two previews.
+        To continue from weights, set graph.existing_lora to the parent's
+        continuation_name after explicit loras.register with that name and ready=true.
+        Use the same signed owner with register permission, checkpoint and rank.
+        steps counts additional work (1-480). The receipt includes total_steps.
+        Omit existing_lora for fresh training. No optimizer state is restored.
         A declaration enables installed-node validation under operator policy.
         Registration does not prove GPU generation or output quality.
         """
@@ -249,7 +274,9 @@ def create_server(
             )
         except (GenerationBusyError, ProviderError, ValueError) as exc:
             raise ToolError(str(exc)) from None
-        except (OSError, TimeoutError, ControllerError):
+        except ControllerError as exc:
+            raise _training_error(exc) from None
+        except (OSError, TimeoutError):
             raise ToolError("Generation operation unavailable") from None
 
     @server.tool(
@@ -342,7 +369,9 @@ def create_server(
             return result
         except (GenerationBusyError, ProviderError, ValueError) as exc:
             raise ToolError(str(exc)) from None
-        except (OSError, TimeoutError, ControllerError):
+        except ControllerError as exc:
+            raise _training_error(exc) from None
+        except (OSError, TimeoutError):
             raise ToolError("Generation operation unavailable") from None
 
     @server.tool(
