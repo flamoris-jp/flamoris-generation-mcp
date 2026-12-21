@@ -45,6 +45,10 @@ async def test_mcp_protocol_validation_and_generation(settings, fake):
     async with Client(server) as client:
         tools = await client.list_tools()
         assert {tool.name for tool in tools.tools} == TOOL_NAMES
+        register = next(t for t in tools.tools if t.name == "comfy.register")
+        assert "256, 512, 768 or 1024, default 256" in register.description
+        assert "512 x 512" in register.description
+        assert "inputs.import_files" in register.description
         batch = next(t for t in tools.tools if t.name == "inputs.import_files")
         assert batch.input_schema["title"] == "import_file_inputsArguments"
         manifest = batch.input_schema["properties"]["sources"]

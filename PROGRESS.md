@@ -1,3 +1,10 @@
+# LoRA training resolution, 2.8.0
+
+[Generation MCP #122](https://github.com/flamoris-jp/flamoris-generation-mcp/issues/122)
+extends the bounded profile to 768 and 1024 px. See the
+[comparison procedure](docs/LORA_TRAINING.md#training-resolution).
+Device capacity and image quality require separate evaluation.
+
 # Direct Files import, 2.7.0
 
 [Generation MCP #120](https://github.com/flamoris-jp/flamoris-generation-mcp/issues/120) adds an external input adapter. See [operator setup](docs/LORA_TRAINING.md#direct-files-import-270). Deployment acceptance is separate.

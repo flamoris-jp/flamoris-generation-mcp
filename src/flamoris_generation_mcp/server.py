@@ -230,9 +230,12 @@ def create_server(
         For opt-in LoRA training, use declaration {"profile":"lora-sheet-v1"}
         and graph with checkpoint, crops (1-32 total with x, y, side,
         caption and optional source 1-32, default 1), preview text and optional
-        resolution (256 or 512, default 256), steps (1-480, default 96),
+        integer resolution (256, 512, 768 or 1024, default 256) for every
+        crop after extraction in source pixels. Both previews stay 512 x 512.
+        Optional training settings include steps (1-480, default 96),
         rank (1-4, default 2), seed (default 42). Build with sheet, sheet2
         through sheet32 for consecutive sources (8 MiB each, 128 MiB total).
+        Use parameters from inputs.import_files only when complete is true.
         Each takes one managed input ID. Submitting trains and saves
         persistent weights. jobs.result returns a LoRA receipt and two previews.
         A declaration enables installed-node validation under operator policy.
