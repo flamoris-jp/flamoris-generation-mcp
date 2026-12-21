@@ -49,6 +49,24 @@ async def test_mcp_protocol_validation_and_generation(settings, fake):
         assert "256, 512, 768 or 1024, default 256" in register.description
         assert "512 x 512" in register.description
         assert "inputs.import_files" in register.description
+        for name in ("comfy.register", "loras.list", "loras.register"):
+            assert "continuation_name" in next(t for t in tools.tools if t.name == name).description
+        assert "graph.existing_lora" in register.description
+        assert "total_steps" in register.description
+        # An unsigned caller cannot resume even with a correctly shaped alias.
+        request = {
+            "name": "Synthetic continuation",
+            "declaration": {"profile": "lora-sheet-v1"},
+            "graph": {
+                "checkpoint": "base.safetensors",
+                "preview": "sample",
+                "crops": [dict(x=0, y=0, side=32, caption="sample")],
+                "existing_lora": "ft_" + "a" * 32 + "_480_steps_" + "b" * 32 + ".safetensors",
+                "steps": 4,
+            },
+        }
+        denied = await client.call_tool("comfy.register", request)
+        assert denied.is_error and "lora_forbidden" in denied.content[0].text
         batch = next(t for t in tools.tools if t.name == "inputs.import_files")
         assert batch.input_schema["title"] == "import_file_inputsArguments"
         manifest = batch.input_schema["properties"]["sources"]

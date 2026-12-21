@@ -1,7 +1,8 @@
-# Generation MCP 2.8.0
+# Generation MCP 2.9.0
 
-Controller 2.7.0 adds 768 and 1024 px LoRA training to the existing 256
-(default) and 512 px options. Both previews remain 512 px. The opt-in Files
-import can supply the same managed inputs across runs. Retain settings and
-refresh the Generation catalog entry in Hub for the updated comfy.register
-description. See docs/LORA_TRAINING.md for staged acceptance.
+Continue LoRA training from an authorized archived receipt with an
+explicitly registered training alias. The original model remains available.
+Additional steps and cumulative output steps are recorded separately.
+Retain existing settings and check the installed node contract using
+docs/LORA_TRAINING.md before longer runs.
+Refresh the Generation catalog descriptions for loras.list, loras.register and comfy.register. Tool schemas are unchanged.
