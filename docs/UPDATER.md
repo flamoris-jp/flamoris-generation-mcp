@@ -1,9 +1,13 @@
-# Generation MCP 2.7.0 の配布と更新
+# Generation MCP 2.8.0 の配布と更新
 
-[2.7.0の配布カタログ](https://github.com/flamoris-jp/flamoris-generation-mcp/releases/download/v2.7.0/catalog.json)には
-Linux amd64・arm64用のイメージと、組み込みのGeneration Controller 2.6.0の情報が含まれます。
+[2.8.0の配布カタログ](https://github.com/flamoris-jp/flamoris-generation-mcp/releases/download/v2.8.0/catalog.json)には
+Linux amd64・arm64用のイメージと、組み込みのGeneration Controller 2.7.0の情報が含まれます。
 Filesの[一括取り込み](LORA_TRAINING.md#direct-files-import-270)は既定で無効です。更新時は運用側の環境設定を保持し、対応するHubカタログも更新してください。
 Controllerを別サービスとして導入する必要はありません。
+更新前に実行中と状態未確定のJOBを確認し、処理が完了してから更新します。
+更新後は system.health で組み込みController 2.7.0と空き状態を確認し、
+HubでGenerationの comfy.register の説明だけが変わることを確認して反映します。
+29ツールのスキーマと権限は維持します。[短時間試験](LORA_TRAINING.md#training-resolution)で段階的に確認します。
 LoRA登録は初期状態では無効です。標準のモデルマウントは読み取り専用のまま維持します。利用時は[登録手順](LORA_TRAINING.md#opt-in-registration-250)に従い、運用側で署名設定、利用許可、学習出力の読み取り専用マウント、LoRA専用の書き込みマウントを設定してください。更新後もこの設定が維持されているか確認してください。
 
 
@@ -28,13 +32,13 @@ Google連携は既定で無効です。利用する場合は更新前に[共有�
 このリポジトリがソース・ビルド・Release・配布物・インストールカタログを管理します。Updaterは配布物を集め直さず、カタログに記載したこのリポジトリのReleaseから、選択したアプリとCPU向けのファイルだけを取得します。
 
 公開成功後のカタログURL：
-`https://github.com/flamoris-jp/flamoris-generation-mcp/releases/download/v2.7.0/catalog.json`
+`https://github.com/flamoris-jp/flamoris-generation-mcp/releases/download/v2.8.0/catalog.json`
 
 `.github/workflows/publish-updater-release.yml` はこのアプリだけをamd64/arm64でビルドし、固定image IDまたは完全なoffline wheelhouse、ファイルのSHA-256、設定と起動方法をカタログへ記録します。`release/install-recipe.json` がアプリ所有のインストール定義です。公開前にUpdater自身の型と実際のprofile展開処理で検証します。検証用のUpdater依存はCIツール環境だけに入れ、アプリのランタイムへは追加しません。
 
 既存のReleaseとタグは上書きしません。更新元の一覧は
 [インストール定義](../release/install-recipe.json)の `compatible_from` を参照してください。
-CIでは1.6.1からの更新で設定、マウント、保存データの維持と両パッケージの版を確認します。
+CIでは2.7.0からの更新で設定、マウント、保存データの維持と両パッケージの版を確認します。
 他の更新元すべてで同じ検証を行ったことや、旧機能を実行できることは意味しません。
 
 カタログの `components` とイメージの版情報の照合には、Updater 1.0.10以降が必要です。別のControllerサービスを起動しません。ComfyUI・モデル・Irodori・Music等の既存ランタイムとそのプロファイルは別途設定します。
