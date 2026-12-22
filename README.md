@@ -1,5 +1,7 @@
 # FLAMORIS Generation MCP
 
+Version 2.10.0 embeds Controller 2.9.0. Registered control-only txt2img definitions accept one optional catalog LoRA through the existing workflows.build parameters. Read the descriptor for the limit.
+
 Version 2.9.0 adds [LoRA continuation](docs/LORA_TRAINING.md#continuing-from-registered-weights) from a verified parent with separate additional and cumulative steps. Fresh training remains the default.
 
 Version 2.8.0 adds 768 and 1024 px [LoRA training](docs/LORA_TRAINING.md#training-resolution). The default stays 256 px. Both previews stay 512 px.
