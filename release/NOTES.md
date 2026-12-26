@@ -1,5 +1,6 @@
-# Generation MCP 2.10.0
+# Generation MCP 2.11.0
 
-Embed Controller 2.9.0 for one optional LoRA on registered control-only txt2img
-definitions. Use the existing managed control image and ordered loras parameter.
-No tool signature, node allowlist or storage migration is required.
+Embeds Controller 2.10.0 with optional Studio training over private HTTP.
+External tools remain unchanged. Requires separate mount and grant configuration.
+The experimental YuE2 acoustic route additionally requires the Controller
+ComfyUI dataset node. See Controller docs/STUDIO_TRAINING.md.

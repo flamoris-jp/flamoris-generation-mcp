@@ -1,5 +1,7 @@
 # FLAMORIS Generation MCP
 
+Version 2.11.0 embeds Controller 2.10.0 with optional internal Studio training. The public tool surface is unchanged. See the Controller STUDIO_TRAINING guide before granting access.
+
 Version 2.10.0 embeds Controller 2.9.0. Registered control-only txt2img definitions accept one optional catalog LoRA through the existing workflows.build parameters. Read the descriptor for the limit.
 
 Version 2.9.0 adds [LoRA continuation](docs/LORA_TRAINING.md#continuing-from-registered-weights) from a verified parent with separate additional and cumulative steps. Fresh training remains the default.
