@@ -2,5 +2,6 @@
 
 Embeds Controller 2.10.0 with optional Studio training over private HTTP.
 External tools remain unchanged. Requires separate mount and grant configuration.
-The experimental YuE2 acoustic route additionally requires the Controller
-ComfyUI dataset node. See Controller docs/STUDIO_TRAINING.md.
+Studio composer training requires the SheetSage2 provider, planner grant,
+native YuE2 configuration and updated custom nodes. Acoustic training remains
+optional. See Controller docs/STUDIO_TRAINING.md for rollout and limits.
