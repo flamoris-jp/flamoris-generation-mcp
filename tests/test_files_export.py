@@ -7,6 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import httpx
+
 from flamoris_generation_mcp.files_export import (
     FILES_CHUNK,
     READ_CHUNK,
