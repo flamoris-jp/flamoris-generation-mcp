@@ -1,4 +1,8 @@
-# Generation MCP 2.9.0 の配布と更新
+# Generation MCP の配布と更新
+
+2.12.0 は Controller 2.10.1 を維持し、[生成物の Files Dropbox 交換](FILES_EXCHANGE.md)を追加します。既存の環境設定を保持し、対応する30ツールのHubカタログを更新してください。Files 0.5.6の非公開HTTPSバイナリAPIと交換機能、別の明示的な書き出し許可が必要です。既定は無効です。公開・実機反映・転送成功は別の確認です。
+
+## 2.9.0 の配布と更新
 
 [2.9.0の配布カタログ](https://github.com/flamoris-jp/flamoris-generation-mcp/releases/download/v2.9.0/catalog.json)には
 Linux amd64・arm64用のイメージと、組み込みのGeneration Controller 2.8.0の情報が含まれます。
