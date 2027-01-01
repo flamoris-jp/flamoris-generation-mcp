@@ -21,7 +21,7 @@ from PIL import Image
 
 async def check_tools(client):
     tools = await client.list_tools()
-    assert len(tools.tools) == 29
+    assert len(tools.tools) == 30
     assert {
         "capabilities.list",
         "jobs.submit",
@@ -33,6 +33,7 @@ async def check_tools(client):
         "inputs.get",
         "inputs.delete",
         "assets.read",
+        "assets.exchange_dropbox",
     } <= {tool.name for tool in tools.tools}
     result = await client.call_tool("models.list")
     assert not result.is_error and result.structured_content == {"models": []}
