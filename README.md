@@ -1,5 +1,7 @@
 # FLAMORIS Generation MCP
 
+Version 2.12.0 adds [opt-in direct Files Dropbox exchange](docs/FILES_EXCHANGE.md) for generated assets, using the existing private Files binary and exchange APIs. The matched external catalog has 30 tools; Controller 2.10.1 and existing operations remain unchanged. No raw media crosses MCP.
+
 Version 2.11.1 embeds Controller 2.10.1 for a second explicit native YuE2 ComfyUI source revision. Existing external schemas and operator approvals are unchanged.
 
 Version 2.11.0 embeds Controller 2.10.0 with optional internal Studio image training, SheetSage2 batch transcription, YuE2 composer and acoustic LoRA. The public tool surface is unchanged. See the Controller STUDIO_TRAINING guide before granting access.
