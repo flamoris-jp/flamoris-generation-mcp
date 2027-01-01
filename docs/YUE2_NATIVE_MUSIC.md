@@ -13,6 +13,12 @@ ABC/WAV/metadata roles, reservation/unknown/no-replay and scoped cancellation ar
 owned by Controller. No downloads, GPU activation or direct audio graph endpoint
 is introduced. Model quality and installed compatibility are separate from CI.
 
+Controller 2.10.1 supports two exact upstream source revisions and advertises
+the selected profile revision without altering the MCP schemas. Consult the
+Controller native music guide for source revision qualification, immutable
+profile migration and bounded preflight diagnostics. Do not refresh approvals
+automatically; an installed GPU acceptance remains separate.
+
 Source testing includes native descriptor/build/three independent seed mapping
 and common MCP admission, alongside existing transport/provenance/job/asset and
 video/audio tests. Controller owns real adapter simulation and the five-family
