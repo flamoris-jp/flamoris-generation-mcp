@@ -1,6 +1,7 @@
 """Typed MCP tools served over stdio or HTTP, with one process-owned authority."""
 
 import argparse
+import asyncio
 from contextlib import asynccontextmanager
 from typing import Annotated, Any, Literal
 
@@ -23,6 +24,13 @@ from starlette.responses import JSONResponse
 
 from . import __version__
 from .config import ModelKind, Settings
+from .files_export import (
+    ASSET_PATTERN,
+    DIGEST_PATTERN,
+    JOB_PATTERN,
+    ExportRejected,
+    export_asset,
+)
 from .files_import import Source, import_files
 from .provenance import ProvenanceIngress, current_provenance
 
@@ -544,6 +552,38 @@ def create_server(
             raise ToolError(str(exc)) from None
         except (OSError, TimeoutError, ControllerError):
             raise ToolError("Generation operation unavailable") from None
+
+    export_lock = asyncio.Lock()
+
+    @server.tool(
+        name="assets.exchange_dropbox",
+        annotations=ToolAnnotations(
+            read_only_hint=False, destructive_hint=False, idempotent_hint=True, open_world_hint=True
+        ),
+    )
+    async def export_asset_to_dropbox(
+        asset_id: Annotated[str, Field(pattern=ASSET_PATTERN)],
+        sha256: Annotated[str, Field(pattern=DIGEST_PATTERN)],
+        job_id: Annotated[str, Field(pattern=JOB_PATTERN)],
+    ) -> dict[str, Any]:
+        """Send one pinned owned asset to Files Dropbox exchange; reuse job_id to resume."""
+        actor = current_provenance()
+
+        async def invoke(operation, arguments):
+            try:
+                return await controller.invoke(
+                    operation, arguments, context=CallerContext.external(actor)
+                )
+            except (GenerationBusyError, ProviderError, ControllerError, ValueError, OSError):
+                raise ExportRejected("asset_unavailable") from None
+
+        if export_lock.locked():
+            raise ToolError("Files export busy; retain the same job_id")
+        async with export_lock:
+            try:
+                return await export_asset(invoke, actor, asset_id, sha256, job_id)
+            except (ExportRejected, ValueError, KeyError, TypeError, OSError, httpx.HTTPError):
+                raise ToolError("Files export unavailable or outside allowed scope") from None
 
     @server.tool(
         name="inputs.create",
