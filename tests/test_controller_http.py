@@ -2,12 +2,11 @@ import asyncio
 
 import httpx
 from flamoris_generation_controller.contracts import API_PATH
+from flamoris_generation_mcp.config import Settings
+from flamoris_generation_mcp.server import create_server
 from mcp import Client
 from pydantic import SecretStr
 from test_http import serve_http
-
-from flamoris_generation_mcp.config import Settings
-from flamoris_generation_mcp.server import create_server
 
 TOKEN = "fixture-controller-service-credential-32"
 BUILD = {
@@ -112,5 +111,5 @@ async def test_completed_discovery_is_internal_and_not_an_external_mcp_tool(
             assert response.json() == {"jobs": [], "next_cursor": 0, "has_more": False}
         async with Client(base_url + settings.mcp_path) as external:
             tools = await external.list_tools()
-            assert len(tools.tools) == 29
+            assert len(tools.tools) == 30
             assert "jobs.external.list" not in {tool.name for tool in tools.tools}
