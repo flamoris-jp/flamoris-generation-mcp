@@ -2,9 +2,10 @@ import base64
 import sys
 
 import httpx
-from flamoris_generation_mcp.server import create_server
 from mcp import Client
 from mcp.client.stdio import StdioServerParameters
+
+from flamoris_generation_mcp.server import create_server
 
 TOOL_NAMES = {
     "studio.media",
