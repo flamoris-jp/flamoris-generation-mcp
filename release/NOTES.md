@@ -1,4 +1,12 @@
-# Generation MCP 2.11.1
+# Generation MCP 2.12.0
+
+Adds opt-in `assets.exchange_dropbox` for a pinned, caller-owned Generation asset
+via existing Files 0.5.6 private raw HTTP upload and Dropbox exchange. The Controller
+2.10.1 pin and existing 29 tools remain unchanged; refresh the matched 30-tool Hub
+catalog. Disabled by default; no deployment, credentials, Dropbox receipt or media
+retrieval acceptance is implied. See docs/FILES_EXCHANGE.md.
+
+## Retained 2.11.1
 
 Embeds Controller 2.10.1 for the additional native YuE2 ComfyUI source revision.
 Retains exact existing manifests, checkpoints, profiles and external operations.
