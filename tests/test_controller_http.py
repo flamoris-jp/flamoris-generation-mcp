@@ -2,11 +2,11 @@ import asyncio
 
 import httpx
 from flamoris_generation_controller.contracts import API_PATH
-from flamoris_generation_mcp.config import Settings
 from mcp import Client
 from pydantic import SecretStr
 from test_http import serve_http
 
+from flamoris_generation_mcp.config import Settings
 from flamoris_generation_mcp.server import create_server
 
 TOKEN = "fixture-controller-service-credential-32"
