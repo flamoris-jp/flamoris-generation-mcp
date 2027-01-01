@@ -2,10 +2,9 @@ import base64
 import sys
 
 import httpx
+from flamoris_generation_mcp.server import create_server
 from mcp import Client
 from mcp.client.stdio import StdioServerParameters
-
-from flamoris_generation_mcp.server import create_server
 
 TOOL_NAMES = {
     "studio.media",
@@ -30,6 +29,7 @@ TOOL_NAMES = {
     "assets.delete",
     "assets.prepare",
     "assets.read",
+    "assets.exchange_dropbox",
     "inputs.create",
     "inputs.get",
     "inputs.delete",
@@ -81,6 +81,18 @@ async def test_mcp_protocol_validation_and_generation(settings, fake):
         )
         args = dict(batch_id="a" * 32, sources=[source])
         assert (await client.call_tool("inputs.import_files", args)).is_error
+        export = next(t for t in tools.tools if t.name == "assets.exchange_dropbox")
+        assert export.input_schema["required"] == ["asset_id", "sha256", "job_id"]
+        assert (
+            await client.call_tool(
+                "assets.exchange_dropbox",
+                {
+                    "asset_id": "a" * 32 + ":000",
+                    "sha256": "b" * 64,
+                    "job_id": "b243858a-8376-46ee-b50b-e8c24cadcb82",
+                },
+            )
+        ).is_error
         assert (await client.call_tool("loras.list")).is_error
         receipt = {"job_id": "a" * 32, "model_name": "example.safetensors", "sha256": "b" * 64}
         assert (await client.call_tool("loras.register", receipt)).is_error
