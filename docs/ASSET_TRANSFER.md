@@ -11,7 +11,9 @@ Hub must explicitly register the new schemas and retain caller authentication.
    metadata plus `sha256`, `size_bytes`, `chunk_bytes` and `transfer_version: 1`.
 2. `assets.read(asset_id, sha256, offset, length)` returns bounded base64 bytes,
    `chunk_sha256`, `next_offset` and `eof`. Length is 1..256 KiB; offset is an
-   integer within the object. The client verifies each chunk and the final digest.
+   integer within the object. The `size_bytes` field always reports the total
+   prepared asset size; the actual chunk length is determined by the decoded
+   bytes and `next_offset - offset`. The client verifies each chunk and the final digest.
 3. Retry the same offset after transport failure. No server-side cursor or session
    is created. Iterate `assets.list` to retrieve multiple outputs independently.
 
