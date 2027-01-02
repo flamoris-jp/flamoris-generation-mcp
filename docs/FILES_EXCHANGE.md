@@ -70,7 +70,10 @@ a retry. Refresh the matching 30-tool Hub catalog following upstream deployment.
    exchange UUID and expected digest. Source names are restricted to portable
    generated filenames; the configured folder must already exist.
 4. `exchange_started: true` means Files returned the matching durable exchange
-   receipt, not that Dropbox received the file. Inspect `phase` and call
+   receipt, not that Dropbox received the file. Files 0.5.6 includes a nullable
+   `error` field in this receipt; `error: null` is not an API failure. A non-null
+   error, non-200 HTTP status, or mismatched receipt remains unconfirmed. Inspect
+   `phase` and call
    Files' `files_job_get` on the same job ID; if it failed, use Files' existing
    explicit recovery procedure. Wait for `cloud_ready`, verify exact cloud
    revision, size and content before `files_exchange_ack` on the original UUID

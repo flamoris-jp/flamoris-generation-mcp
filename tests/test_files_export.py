@@ -43,6 +43,9 @@ class Fake:
         self.calls = []
         self.break_patch = False
         self.break_exchange = False
+        self.exchange_response_update = {}
+        self.exchange_http_status = 200
+        self.usage_null_error = False
         self.bad_chunk = False
         self.wrong_source_size = False
         self.direct = True
@@ -94,7 +97,7 @@ class Fake:
         if path == "/healthz":
             value = dict(status="ok", application="flamoris-files", version=self.version)
         elif path == "/api/v1/exchange/usage":
-            value = {}
+            value = {"error": None} if self.usage_null_error else {}
         elif path == "/api/v1/transfers":
             value = dict(
                 transport="files-https-binary-v1", available=self.direct, chunk_bytes=FILES_CHUNK
@@ -150,7 +153,12 @@ class Fake:
             if self.break_exchange:
                 self.break_exchange = False
                 raise httpx.ReadError("simulated lost exchange reply", request=req)
-            value = dict(job_id=JOB, binding=binding, phase="queued", automatic_copy=False)
+            # Real Files 0.5.6 durable exchange receipts include error=None.
+            value = dict(
+                job_id=JOB, binding=binding, phase="queued", automatic_copy=False, error=None
+            )
+            value.update(self.exchange_response_update)
+            return httpx.Response(self.exchange_http_status, json=value)
         else:
             raise AssertionError(path)
         return httpx.Response(200, json=value)
@@ -191,6 +199,57 @@ class ExportTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(fake.committed)
             self.assertTrue((await fake.run())["exchange_started"])
         self.assertEqual(bytes(fake.received), fake.data)
+
+    async def test_exchange_null_error_preserves_actual_phase(self):
+        for phase in ("queued", "transferring", "verifying", "cloud_ready"):
+            with self.subTest(phase=phase), patch.dict(os.environ, ENV):
+                fake = Fake(10)
+                fake.exchange_response_update = {"phase": phase}
+                result = await fake.run()
+                self.assertTrue(result["exchange_started"])
+                self.assertEqual(result["phase"], phase)
+
+    async def test_non_null_exchange_error_is_not_success(self):
+        for error in ("quota_exceeded", "", False, 0, {}, []):
+            with self.subTest(error=error), patch.dict(os.environ, ENV):
+                fake = Fake(10)
+                fake.exchange_response_update = {"error": error}
+                result = await fake.run()
+                self.assertFalse(result["exchange_started"])
+                self.assertEqual(result["phase"], "unconfirmed")
+                self.assertEqual(result["stage"], "exchange_start")
+                self.assertEqual(result["reason"], "invalid_files_response")
+                self.assertTrue(result["retry_same_job"])
+                self.assertEqual(fake.calls.count("/api/v1/tools/files_exchange_start"), 1)
+
+    async def test_null_exchange_error_does_not_bypass_receipt_binding(self):
+        for override in (
+            {"job_id": "different-job"},
+            {"binding": {}},
+            {"automatic_copy": True},
+            {"phase": "unrecognized"},
+        ):
+            with self.subTest(override=override), patch.dict(os.environ, ENV):
+                fake = Fake(10)
+                fake.exchange_response_update = override
+                result = await fake.run()
+                self.assertFalse(result["exchange_started"])
+                self.assertEqual(result["reason"], "exchange_binding_changed")
+
+    async def test_null_error_does_not_bypass_http_status_or_other_endpoints(self):
+        with patch.dict(os.environ, ENV):
+            fake = Fake(10)
+            fake.exchange_http_status = 409
+            result = await fake.run()
+            self.assertFalse(result["exchange_started"])
+            self.assertEqual(result["reason"], "files_request_rejected")
+            fake = Fake(10)
+            fake.usage_null_error = True
+            result = await fake.run()
+            self.assertFalse(result["exchange_started"])
+            self.assertEqual(result["stage"], "preflight")
+            self.assertEqual(result["reason"], "invalid_files_response")
+            self.assertIsNone(fake.exchange)
 
     async def test_unsigned_wrong_owner_and_changed_digest(self):
         fake = Fake(10)

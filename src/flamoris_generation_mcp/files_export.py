@@ -73,7 +73,15 @@ async def request(client, method, path, auth, **kwargs):
                 raise ExportRejected("invalid_files_response")
             data.extend(chunk)
         result = json.loads(data)
-        if not isinstance(result, dict) or "error" in result:
+        if not isinstance(result, dict):
+            raise ExportRejected("invalid_files_response")
+        # Files 0.5.6 exchange receipts carry a nullable job error field, even
+        # when admission succeeded. Keep all other response checks fail-closed.
+        if "error" in result and not (
+            method == "POST"
+            and path == "/api/v1/tools/files_exchange_start"
+            and result["error"] is None
+        ):
             raise ExportRejected("invalid_files_response")
         return result
 
