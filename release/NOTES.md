@@ -1,4 +1,9 @@
-# Generation MCP 2.12.1
+# Generation MCP 2.12.2
+
+- Fix Files Dropbox exchange start receipts: the exact start POST accepts a null error field on a successful receipt instead of rejecting it as an error. All remaining receipt, job, integrity, authorization and endpoint validation stays in place.
+- Retain Controller 2.10.1, the existing 30-tool contract and Files 0.5.6 compatibility. No configuration migration is required for 2.12.1 installations.
+
+## Retained 2.12.1
 
 Fixes multi-chunk Files Dropbox export validation: `assets.read` reports the
 whole prepared asset size, while the actual chunk length is separately checked.

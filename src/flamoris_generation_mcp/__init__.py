@@ -1,3 +1,3 @@
 """FLAMORIS generation server. No provider connections or writes on import."""
 
-__version__ = "2.12.1"
+__version__ = "2.12.2"
