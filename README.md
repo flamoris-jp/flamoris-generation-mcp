@@ -1,5 +1,7 @@
 # FLAMORIS Generation MCP
 
+Version 2.12.1 fixes multi-chunk Files Dropbox export validation while retaining the Controller 2.10.1 pin and existing 30-tool contract.
+
 Version 2.12.0 adds [opt-in direct Files Dropbox exchange](docs/FILES_EXCHANGE.md) for generated assets, using the existing private Files binary and exchange APIs. The matched external catalog has 30 tools; Controller 2.10.1 and existing operations remain unchanged. No raw media crosses MCP.
 
 Version 2.11.1 embeds Controller 2.10.1 for a second explicit native YuE2 ComfyUI source revision. Existing external schemas and operator approvals are unchanged.

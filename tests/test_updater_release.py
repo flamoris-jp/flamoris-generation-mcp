@@ -83,6 +83,7 @@ def test_both_platforms_use_own_repository_payloads_and_exact_checksums(candidat
             "2.10.0",
             "2.11.0",
             "2.11.1",
+            "2.12.0",
         ]
         assert recipe["application"]["components"] == {"flamoris-generation-controller": "2.10.1"}
         prefix = (
