@@ -102,7 +102,7 @@ async def read_chunk(invoke, asset_id, sha256, offset, length, size):
             or result.get("asset_id") != asset_id
             or result.get("sha256") != sha256
             or result.get("offset") != offset
-            or result.get("size_bytes") != count
+            or result.get("size_bytes") != size
             or result.get("next_offset") != offset + count
             or result.get("eof") is not (offset + count == size)
             or result.get("chunk_sha256") != digest(raw)[7:]
