@@ -44,6 +44,7 @@ class Fake:
         self.break_patch = False
         self.break_exchange = False
         self.bad_chunk = False
+        self.wrong_source_size = False
         self.direct = True
         self.wrong_stat = False
         self.version = "0.5.6"
@@ -69,7 +70,8 @@ class Fake:
             asset_id=ASSET,
             sha256=self.sha,
             offset=offset,
-            size_bytes=len(raw),
+            # Controller reports the full prepared asset size for every read.
+            size_bytes=len(raw) if self.wrong_source_size else len(self.data),
             next_offset=offset + length,
             eof=offset + length == len(self.data),
             chunk_sha256="0" * 64 if self.bad_chunk else hashlib.sha256(raw).hexdigest(),
@@ -211,6 +213,16 @@ class ExportTests(unittest.IsolatedAsyncioTestCase):
             fake.version = "0.5.5"
             self.assertEqual((await fake.run())["reason"], "files_version_not_reviewed")
         self.assertNotIn("/api/v1/tools/files_upload_begin", fake.calls)
+
+    async def test_chunk_size_used_as_total_is_rejected(self):
+        fake = Fake(READ_CHUNK + 1)
+        fake.wrong_source_size = True
+        with patch.dict(os.environ, ENV):
+            result = await fake.run()
+        self.assertEqual(result["reason"], "invalid_asset_chunk")
+        self.assertFalse(result["exchange_started"])
+        self.assertEqual(len(fake.received), 0)
+        self.assertIsNone(fake.exchange)
 
     async def test_corrupt_source_or_destination_never_starts_exchange(self):
         fake = Fake(10)
