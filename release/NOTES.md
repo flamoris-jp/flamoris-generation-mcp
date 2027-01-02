@@ -1,4 +1,12 @@
-# Generation MCP 2.12.0
+# Generation MCP 2.12.1
+
+Fixes multi-chunk Files Dropbox export validation: `assets.read` reports the
+whole prepared asset size, while the actual chunk length is separately checked.
+Retains the same Controller 2.10.1 pin, 30 external tools, Files 0.5.6 reviewed
+contract, signed ownership, explicit export grants, digest checks and retry
+semantics. Updating preserves existing configuration and retained assets.
+
+## Retained 2.12.0
 
 Adds opt-in `assets.exchange_dropbox` for a pinned, caller-owned Generation asset
 via existing Files 0.5.6 private raw HTTP upload and Dropbox exchange. The Controller
